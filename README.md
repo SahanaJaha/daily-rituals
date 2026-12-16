@@ -1,0 +1,69 @@
+# Daily Rituals
+
+A gothic-romantic daily planner: quest log with daily archive, master lists, a study timer with candle rewards, habits, meals, water, medication, mood journal, thought dump, spending and a calendar that syncs with Google Calendar.
+
+It runs on GitHub Pages. Firebase stores your data and keeps your laptop and phone in sync. Google sign-in connects your calendar.
+
+Until you finish steps 2 and 3, the site still works but saves on one device only.
+
+Throughout this guide, replace `YOUR-USERNAME` with your GitHub username, and `daily-rituals` with your repository name if you chose another.
+
+---
+
+## 1. Put the site on GitHub Pages
+
+1. Push this folder to a GitHub repository (Claude can do this for you).
+2. On GitHub, open the repository › **Settings** › **Pages**.
+3. Under **Build and deployment**, set **Source** to *Deploy from a branch*, branch **main**, folder **/ (root)**, then **Save**.
+4. After a minute your site is live at `https://YOUR-USERNAME.github.io/daily-rituals/`.
+
+## 2. Firebase: sign-in and sync (about 10 minutes)
+
+1. Go to <https://console.firebase.google.com> and click **Create a project**. Name it `daily-rituals`. You can turn Google Analytics off.
+2. **Sign-in:** in the left menu, open **Build › Authentication** › **Get started**.
+   - Under **Sign-in method**, choose **Google**, switch it on, pick your email as the support email and **Save**.
+   - Under **Settings › Authorized domains**, click **Add domain** and add `YOUR-USERNAME.github.io`.
+3. **Database:** open **Build › Firestore Database** › **Create database**.
+   - Choose a location near you (for India, `asia-south1 (Mumbai)`), then **Start in production mode**.
+   - Open the **Rules** tab, replace everything with the contents of `firestore.rules` from this folder, and click **Publish**.
+4. **Web app keys:** click the gear icon › **Project settings**. Under **Your apps**, click the web icon `</>`, name it `daily-rituals` and register it (skip Firebase Hosting).
+5. Firebase shows a `firebaseConfig = { ... }` block. Copy each value into the matching line of `config.js`.
+
+## 3. Google Calendar (about 5–10 minutes)
+
+Firebase made a Google Cloud project with the same name. You'll use it here.
+
+1. Go to <https://console.cloud.google.com> and select your `daily-rituals` project at the top.
+2. **Turn on the Calendar API:** open **APIs & Services › Library**, search for **Google Calendar API** and click **Enable**.
+3. **Consent screen:** open **APIs & Services › OAuth consent screen** (Google may call this **Google Auth Platform**).
+   - Fill in **App name** (`Daily Rituals`) and your email as the support and contact email.
+   - For **Audience**, choose **External**, and leave the app in **Testing**.
+   - Under **Test users**, add your own Gmail address.
+   - Under **Data access**, click **Add or remove scopes** and tick `.../auth/calendar.events`.
+4. **Client ID:** open **Clients** (or **Credentials › Create credentials › OAuth client ID**).
+   - Application type: **Web application**.
+   - Under **Authorized JavaScript origins**, add `https://YOUR-USERNAME.github.io`. Use no path and no trailing slash.
+   - Click **Create**, then copy the **Client ID** into `googleClientId` in `config.js`.
+5. Commit and push `config.js`. These values are safe to publish: your data is protected by sign-in and the security rules, not by keeping the keys secret.
+
+## 4. Use it
+
+1. Open `https://YOUR-USERNAME.github.io/daily-rituals/` and **Sign in with Google**.
+2. Go to **Setup** or the calendar, and press **Connect Google Calendar**. Google warns that the app isn't verified, because it's your own app in testing mode. Choose **Continue**.
+3. **On your phone:** open the same address, sign in, then use **Share › Add to Home Screen** (iPhone) or **⋮ › Add to Home screen** (Android).
+
+### Good to know
+
+- **Calendar sign-in:** Google's calendar permission lasts about an hour. When it runs out, the app tries to renew it. If your browser blocks that, a **Connect Google Calendar** button appears: one tap reconnects.
+- **Synced events:** only events that look like classes, meetings, deadlines, appointments or exams are shown, judged by words such as *lecture, exam, due, dentist, meeting*. You can show the rest in **Setup**.
+- **Timer:** the study timer runs on the device you start it on.
+- **Moving data:** **Setup › Download my data** saves everything as a file. **Import** loads that file on another account or device.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app |
+| `config.js` | Your Firebase and Google keys (fill in) |
+| `firestore.rules` | Database security rules to paste into Firebase |
+| `manifest.webmanifest`, `icon.svg` | Home-screen app icon and name |
