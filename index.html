@@ -80,7 +80,11 @@ textarea{width:100%;min-height:160px;resize:vertical;padding:10px;border:1px sol
 .hab{display:grid;grid-template-columns:minmax(0,2.3fr) repeat(7,minmax(0,1fr));gap:4px 4px;align-items:center;text-align:center;font-size:14px}
 .hab .nm{text-align:left;font-size:16px}
 .hc{width:100%;max-width:34px;aspect-ratio:1;margin:auto;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0}
-.hc[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.hc{background:conic-gradient(var(--acc) var(--f,0%),transparent 0);display:block}.hc[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.hc span{display:grid;place-items:center;width:62%;height:62%;margin:19%;border-radius:50%;background:var(--card);color:var(--ink);font:600 12px/1 'EB Garamond',serif}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);font-size:16px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+fieldset.slots{border:0;padding:0;margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.slot+.slot{border-top:1px solid var(--line);margin-top:6px}
 .hc:disabled{opacity:.35;cursor:default}
 .vials{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
 .vial{width:36px;height:48px;border:0;background:none;cursor:pointer;padding:0;opacity:.28}
@@ -116,6 +120,11 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:10px;
 .fb i{display:block;width:100%;max-width:34px;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
 .moodstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:13px;color:var(--muted)}
 .moodstrip span{display:block;height:24px;border-radius:4px;border:1px dashed var(--line);margin-bottom:3px}
+.dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.die{position:relative;isolation:isolate;min-height:46px;border:0;background:none;cursor:pointer;font:700 18px 'Cormorant Garamond',serif;color:var(--ink)}
+.die::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb,var(--c) 24%,var(--card))}
+.die[aria-pressed=true]{color:var(--i)}.die[aria-pressed=true]::before{background:var(--c)}
+.rollstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
 .bat{width:62px;height:31px;color:var(--char)}
 .tabs{display:none}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--night);color:#F1DADF;padding:12px 18px;border-radius:6px;max-width:90vw;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -183,21 +192,27 @@ main{padding-bottom:110px}
 <script src="config.js"></script>
 <script type="module">
 {
-const QUOTES=["Small rituals, kept daily, become a life.","Bloom in the dark, darling.","Even the moon has phases. Rest is part of the spell.","One page, one potion, one step.","Do it by candlelight and stubbornness.","Soft heart, sharp quill.","The candle does not hurry, and still it lights the room.","Make tea. Open the book. Begin.","Little by little, the spell takes hold.","Haunt your goals, gently.","Be kind to yourself, then do the reading.","Every sealed day is a page in your grimoire."];
+const QUOTES=["Small rituals, kept daily, become a life.","Bloom in the dark, darling.","Even the moon has phases. Rest is part of the spell.","One page, one potion, one step.","Do it by candlelight and stubbornness.","Soft heart, sharp quill.","The candle does not hurry, and still it lights the room.","Make tea. Open the book. Begin.","Little by little, the spell takes hold.","Do not go gentle into that good night. (Dylan Thomas)","Be kind to yourself, then do the reading.","Every sealed day is a page in your grimoire."];
 const MOODS=[["Radiant","#E3A33B"],["Calm","#E7A6B8"],["Content","#8FAE88"],["Anxious","#6B4E8A"],["Weary","#8A7F86"],["Stormy","#B8325A"]];
+const BANDS=[[1,1,"Critical fail","#8E1F3A","#fff"],[2,5,"Rough","#6B4E8A","#fff"],[6,10,"Meh","#6E646A","#fff"],[11,15,"Good","#4F6B4A","#fff"],[16,19,"Great","#B04A6E","#fff"],[20,20,"Natural 20!","#C9A24B","#2A1E24"]];
+const band=n=>BANDS.find(b=>n>=b[0]&&n<=b[1]);
+function d20(n,size){const b=n?band(n):null,c=b?b[3]:"var(--line)",ink=b?b[4]:"var(--muted)";
+ return`<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${n?"d20 showing "+n+", "+b[2]:"d20 not rolled"}"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" style="fill:${c};opacity:${b?.5:.35}"/><polygon points="50,26 76,68 24,68" style="fill:${c}"/><g style="fill:none;stroke:${b?"#2A1E24":"var(--muted)"};stroke-width:1.8;stroke-linejoin:round;opacity:.75"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27"/><polygon points="50,26 76,68 24,68"/><path d="M50 26L50 4M50 26L10 27M50 26L90 27M76 68L90 27M76 68L90 73M76 68L50 96M24 68L10 27M24 68L10 73M24 68L50 96"/></g><text x="50" y="60" text-anchor="middle" style="font:700 ${n>9?22:26}px 'Cormorant Garamond',serif;fill:${ink}">${n||"?"}</text></svg>`}
 const WEATHER=["Sun","Cloud","Rain","Storm","Snow","Fog"];
 const TYPES={class:"Class",meeting:"Meeting",appointment:"Appointment",deadline:"Deadline",exam:"Exam",personal:"Personal"};
 const SYNC=["class","meeting","appointment","deadline","exam"];
 const CATS=["food","travel","study","fun","health","other"];
+const SLOTS=[["morning","Morning","until 12:00"],["afternoon","Afternoon","12:00 – 17:00"],["night","Night","after 17:00"]];
+const SLOT_START={morning:0,afternoon:720,night:1020},SLOT_END={morning:720,afternoon:1020,night:1440};
 const GCAL="Google Calendar";
 const W={
  cal:{t:"Grimoire Calendar",c:"lav",wide:1,d:"moon"},main:{t:"Main Quest",c:"sage",d:"spark"},log:{t:"Quest Log",c:"rose",d:"rose"},
  bonus:{t:"Bonus Quests",c:"lav",d:"spark"},masters:{t:"Master Lists",c:"gold",d:"book"},study:{t:"Study Sanctum",c:"night",d:"candle"},
  habits:{t:"Habit Ledger",c:"sage",d:"spark"},meds:{t:"Potions & Remedies",c:"lav",d:"potion"},meals:{t:"Meal Log",c:"rose",d:"rose"},
  water:{t:"Water Vials",c:"sage",d:"water"},mood:{t:"Mood Journal",c:"lav",d:"moon"},dump:{t:"Thought Dump",c:"sage",d:"book"},
- coin:{t:"Coin Purse",c:"gold",d:"coin"},future:{t:"Future Quests",c:"rose",d:"key"}};
-const DEF={wide:["cal","main","log","bonus","study","habits","masters","meds","meals","water","mood","dump","coin","future"],
- narrow:["main","log","meds","cal","meals","study","masters","bonus","habits","water","mood","dump","coin","future"]};
+ coin:{t:"Coin Purse",c:"gold",d:"coin"},research:{t:"Research Scrolls",c:"lav",d:"book"},fun:{t:"Fun Things to Do",c:"rose",d:"spark"}};
+const DEF={wide:["cal","main","log","bonus","study","habits","masters","meds","meals","water","mood","dump","coin","research","fun"],
+ narrow:["main","log","meds","cal","meals","study","masters","bonus","habits","water","mood","dump","coin","research","fun"]};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -219,7 +234,7 @@ const qOfDay=(n=0)=>QUOTES[(Math.floor(Date.now()/864e5)+n)%QUOTES.length];
 const LS={get(k){try{return JSON.parse(localStorage.getItem("dr:"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("dr:"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("dr:"+k)}catch(e){}},
  keys(p){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("dr:"+p))o.push(k.slice(3))}}catch(e){}return o}};
 
-const defSet=()=>({theme:null,currency:"₹",budget:2000,waterGoal:8,focus:25,brk:5,meds:[],habits:[],rewards:[],candles:0,future:[],layout:{},hidden:{},gcal:true,gcalOther:false});
+const defSet=()=>({theme:null,currency:"₹",budget:2000,waterGoal:8,focus:25,brk:5,meds:[],habits:[],rewards:[],candles:0,future:[],research:[],fun:{lists:[{id:"movies",name:"Movies to watch",items:[]},{id:"books",name:"Books to read",items:[]}]},layout:{},hidden:{},gcal:true,gcalOther:false});
 const blankDay=date=>({kind:"day",date,main:"",tasks:[],bonus:[],weather:"",mood:"",moodNote:"",dump:"",meals:{},snacks:[],water:0,meds:{},habits:{},spends:[],focusMin:0,strays:0,pickups:0,candles:0,sealed:false});
 const S={mode:"loading",set:defSet(),days:{},masters:[],events:[],gcal:[],gstate:"off",gmsg:"",arr:false,calView:"week",anchor:new Date(),mtab:null,narrow:matchMedia("(max-width:760px)").matches,sealAsk:false,dirty:false,cur:today()};
 let fs=null,FB=null,user=null,base="",gtok=null,gexp=0;const CFG=window.DR_CONFIG||{};
@@ -288,7 +303,10 @@ function period(m){if(m.kind==="oneoff")return"Ongoing";const s=pdate(m.start);
 const money=n=>S.set.currency+(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 const sumSp=d=>(day(d).spends||[]).reduce((a,s)=>a+(+s.amt||0),0);
 const weekDates=(d=new Date())=>{const s=wkStart(d);return[0,1,2,3,4,5,6].map(i=>ymd(addD(s,i)))};
-function streak(h){let n=0,d=new Date();if(!day(ymd(d)).habits[h])d=addD(d,-1);while(day(ymd(d)).habits[h]){n++;d=addD(d,-1)}return n}
+const hval=(date,h)=>{const v=day(date).habits[h.id];return v===true?(h.target||1):(+v||0)};
+function streak(hid){const h=(S.set.habits||[]).find(x=>x.id===hid)||{id:hid};const full=d=>hval(ymd(d),h)>=(h.target||1);let n=0,d=new Date();if(!full(d))d=addD(d,-1);while(full(d)){n++;d=addD(d,-1)}return n}
+const medSlots=m=>m.slots&&m.slots.length?m.slots:[m.time?(toMin(m.time)<720?"morning":toMin(m.time)<1020?"afternoon":"night"):"morning"];
+const taken=(d,m,sl)=>(d.meds||{})[m.id+":"+sl]||(!(m.slots&&m.slots.length)&&(d.meds||{})[m.id])||"";
 function classify(t,desc){const tag=/\[ritual:(\w+)\]/.exec(desc||"");if(tag&&TYPES[tag[1]])return tag[1];const s=(t||"")+" "+(desc||"");
  if(/\b(exam|exams|midterm|mid-term|finals?|quiz|test|viva|oral)\b/i.test(s))return"exam";
  if(/\b(due|deadline|submit|submission|hand in)\b/i.test(s))return"deadline";
@@ -384,33 +402,50 @@ study(){const l=tLeft();return`<div class="ring" style="--p:0"><div><span class=
  ${stats()}<div class="ghost">${icon("ghost")}<div>${esc(ghostMsg())}</div></div>`},
 habits(){const hs=S.set.habits||[],wd=weekDates(),t=today();
  return(hs.length?`<div class="hab"><span></span>${wd.map((d,i)=>`<span style="${d===t?"color:var(--acc);font-weight:600":""}">${DOW[i][0]}</span>`).join("")}
- ${hs.map(h=>`<span class="nm">${esc(h.name)}${streak(h.id)>1?` <span class="small">· ${streak(h.id)}d</span>`:""}</span>${wd.map((d,i)=>`<button class="hc" data-act="habit" data-h="${h.id}" data-d="${d}" aria-pressed="${!!day(d).habits[h.id]}" aria-label="${esc(h.name)}, ${DOW[i]}" ${d>t?"disabled":""}></button>`).join("")}`).join("")}</div>`:`<p class="empty">Add a habit you want to keep, like morning pages.</p>`)
- +`<form class="add" data-form="habit"><input id="add-habit" name="t" placeholder="New habit" aria-label="New habit" autocomplete="off" required><button class="btn">Add</button></form>`},
-meds(){const ms=[...(S.set.meds||[])].sort((a,b)=>a.time.localeCompare(b.time)),d=day(today()),now=toMin(hm(new Date()));
- return(ms.length?ms.map(m=>{const tk=d.meds[m.id];const diff=toMin(m.time)-now;
-  const st=tk?`<span class="pill" style="background:var(--sage);color:var(--ink)">taken ${tk}</span>`:diff<0?`<span class="pill" style="background:var(--acc);color:var(--accInk);border-color:var(--acc)">overdue</span>`:diff<=60?`<span class="pill" style="background:var(--rose);color:var(--ink)">in ${diff}m</span>`:`<span class="pill">later</span>`;
-  return`<div class="row"><input type="checkbox" id="m-${m.id}" data-act="med" data-id="${m.id}" ${tk?"checked":""}><label for="m-${m.id}"><strong>${esc(m.time)}</strong> · ${esc(m.name)}${m.dose?` <span class="small">${esc(m.dose)}</span>`:""}</label>${st}</div>`}).join("")
- :`<p class="empty">Add each medication and when to take it.</p>`)+`<form class="add" data-form="med"><input type="time" name="time" aria-label="Time" required><input name="name" placeholder="Medication" aria-label="Medication name" required autocomplete="off"><input name="dose" placeholder="Dose (optional)" aria-label="Dose" autocomplete="off"><button class="btn">Add</button></form>`},
+ ${hs.map(h=>{const tg=h.target||1;return`<span class="nm">${esc(h.name)}${tg>1?` <span class="small">×${tg}</span>`:""}${streak(h.id)>1?` <span class="small">· ${streak(h.id)}d</span>`:""}</span>${wd.map((d,i)=>{const v=hval(d,h);
+  return`<button class="hc" data-act="habit" data-h="${h.id}" data-d="${d}" aria-pressed="${v>=tg}" style="--f:${Math.min(100,v/tg*100)}%" aria-label="${esc(h.name)}, ${DOW[i]}: ${tg>1?v+" of "+tg:v?"done":"not done"}" ${d>t?"disabled":""}>${tg>1&&v<tg?`<span>${v||""}</span>`:""}</button>`}).join("")}`}).join("")}</div>${hs.some(h=>(h.target||1)>1)?`<p class="small" style="margin:8px 0 0">Tap a circle to add one. Tap a full circle to reset it.</p>`:""}`:`<p class="empty">Add a habit you want to keep. For something like 3 meals, set it to 3 times a day.</p>`)
+ +`<form class="add" data-form="habit"><input id="add-habit" name="t" placeholder="New habit" aria-label="New habit" autocomplete="off" required><label class="small" style="display:flex;align-items:center;gap:6px">Times a day <input class="fld" name="target" type="number" min="1" max="20" value="1" style="width:70px;flex:none"></label><button class="btn">Add</button></form>`},
+meds(){const d=day(today()),now=toMin(hm(new Date())),ms=S.set.meds||[];
+ const pill=(bg,txt,extra)=>`<span class="pill" style="background:${bg};color:var(--ink);${extra||""}">${txt}</span>`;
+ return(ms.length?SLOTS.map(([sl,label,win])=>{const list=ms.filter(m=>medSlots(m).includes(sl)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));if(!list.length)return"";
+  const n=list.filter(m=>taken(d,m,sl)).length;
+  return`<div class="slot"><div class="between" style="padding-top:8px"><strong>${label}</strong><span class="small">${n} of ${list.length} taken · ${win}</span></div>${list.map(m=>{const tk=taken(d,m,sl);
+   const st=tk?pill("var(--sage)","taken "+esc(tk)):now>=SLOT_END[sl]?`<span class="pill" style="background:var(--acc);color:var(--accInk);border-color:var(--acc)">missed</span>`:now>=SLOT_START[sl]?pill("var(--rose)","due now"):`<span class="pill">later</span>`;
+   return`<div class="row"><input type="checkbox" id="m-${m.id}-${sl}" data-act="med" data-id="${m.id}" data-slot="${sl}" ${tk?"checked":""}><label for="m-${m.id}-${sl}">${m.time&&!(m.slots&&m.slots.length)?`<strong>${esc(m.time)}</strong> · `:""}${esc(m.name)}${m.dose?` <span class="small">${esc(m.dose)}</span>`:""}</label>${st}</div>`}).join("")}</div>`}).join("")
+ :`<p class="empty">Add each medication and whether it’s taken in the morning, afternoon or at night.</p>`)
+ +`<form class="add" data-form="med"><input name="name" placeholder="Medication" aria-label="Medication name" required autocomplete="off"><input name="dose" placeholder="Dose (optional)" aria-label="Dose" autocomplete="off"><fieldset class="slots"><legend class="sr">When to take it</legend>${SLOTS.map(([sl,l])=>`<label class="chk"><input type="checkbox" name="slot" value="${sl}" ${sl==="morning"?"checked":""}>${l}</label>`).join("")}</fieldset><button class="btn">Add</button></form>`},
 meals(){const d=day(today());const last=[...Object.values(d.meals||{}),...(d.snacks||[])].filter(Boolean).sort().pop();
  const since=last?Math.max(0,toMin(hm(new Date()))-toMin(last)):null;
  return["breakfast","lunch","dinner"].map(m=>`<div class="row"><span class="grow" style="text-transform:capitalize">${m}</span>${d.meals[m]?`<input type="time" value="${esc(d.meals[m])}" data-meal="${m}" aria-label="${m} time" class="fld" style="flex:0 0 120px"><button class="x" data-act="uneat" data-m="${m}" aria-label="Clear ${m}">×</button>`:`<button class="btn s g" data-act="ate" data-m="${m}">I ate now</button>`}</div>`).join("")
  +`<div class="row"><span class="grow">Snacks ${(d.snacks||[]).map((t,i)=>`<span class="pill">${esc(t)} <button class="x" style="min-width:24px;min-height:24px" data-act="unsnack" data-i="${i}" aria-label="Remove snack at ${esc(t)}">×</button></span>`).join(" ")}</span><button class="btn s g" data-act="snack">+ Snack now</button></div>
  <p class="small" style="margin:8px 0 0">${since==null?"Nothing logged yet today.":since<60?"Last ate "+since+" min ago.":"Last ate "+Math.floor(since/60)+"h "+since%60+"m ago."}</p>`},
 water(){const d=day(today()),g=+S.set.waterGoal||8;return`<div class="vials">${Array.from({length:g},(_,i)=>`<button class="vial ${i<d.water?"on":""}" data-act="water" data-n="${i+1}" aria-label="${i+1} of ${g} glasses">${icon("water")}</button>`).join("")}<span class="small" style="margin-left:auto">${d.water} of ${g}</span></div>`},
-mood(){const d=day(today()),wd=weekDates();const col=m=>(MOODS.find(x=>x[0]===m)||[])[1];
- return`<div style="display:flex;flex-wrap:wrap;gap:6px">${MOODS.map(([m])=>`<button class="pill" data-act="mood" data-m="${m}" aria-pressed="${d.mood===m}">${m}</button>`).join("")}</div>
- <label class="small" for="f-mnote" style="display:block;margin-top:10px">One line about today</label><input id="f-mnote" class="big" style="font:17px 'EB Garamond',serif" data-f="moodNote" value="${esc(d.moodNote)}" autocomplete="off" placeholder="How did today feel?">
- <div class="moodstrip" style="margin-top:12px">${wd.map((x,i)=>`<div><span style="${col(day(x).mood)?"background:"+col(day(x).mood)+";border:0":""}" title="${esc(day(x).mood||"no mood")}"></span>${DOW[i][0]}</div>`).join("")}</div>`},
+mood(){const d=day(today()),n=+d.roll||0,b=n?band(n):null,wd=weekDates();
+ return`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${d20(n,92)}<div style="flex:1 1 150px"><div style="font:700 24px/1.2 'Cormorant Garamond',serif">${b?esc(b[2]):"How did today roll?"}</div><div class="small">${n?"You rolled a "+n+". Tap it again to clear.":"Pick your roll: 1 is a critical fail, 20 a natural 20."}</div></div></div>
+ <div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" title="${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>
+ <label class="small" for="f-mnote" style="display:block;margin-top:12px">One line about today</label><input id="f-mnote" class="big" style="font:17px 'EB Garamond',serif" data-f="moodNote" value="${esc(d.moodNote)}" autocomplete="off" placeholder="What made it roll that way?">
+ <div class="rollstrip">${wd.map((x,i)=>`<div>${d20(+day(x).roll||0,34)}<br>${DOW[i][0]}</div>`).join("")}</div>`},
 dump(){const d=day(today());return`<label class="small" for="f-dump">Empty your head here. It’s kept with today’s page.</label><textarea id="f-dump" data-f="dump" placeholder="Anything and everything…">${esc(d.dump)}</textarea>`},
 coin(){const d=day(today()),wd=weekDates(),wk=wd.reduce((a,x)=>a+sumSp(x),0),b=+S.set.budget||0;
  return((d.spends||[]).length?d.spends.map(s=>`<div class="row"><span class="grow">${esc(s.name)}</span><span class="pill">${esc(s.cat)}</span><strong>${esc(money(+s.amt))}</strong><button class="x" data-act="unspend" data-id="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></div>`).join(""):`<p class="empty">No spending logged today.</p>`)
  +`<form class="add" data-form="spend"><input name="name" placeholder="What for" aria-label="What for" required autocomplete="off"><input name="amt" inputmode="decimal" placeholder="Amount" aria-label="Amount" required style="flex:0 1 100px"><select name="cat" aria-label="Category">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><button class="btn">Log</button></form>
  <div class="between" style="margin-top:12px"><span class="small">Spent today</span><span class="num">${esc(money(sumSp(today())))}</span></div>
  <div class="between small" style="margin-bottom:6px"><span>This week</span><span>${esc(money(wk))}${b?" of "+esc(money(b)):""}</span></div>${b?`<div class="bar"><i style="width:${Math.min(100,wk/b*100)}%;${wk>b?"":"background:#B08A3E"}"></i></div>`:""}`},
-future(){const f=S.set.future||[];return(f.length?f.map(x=>`<div class="row"><span class="grow">${x.when?`<strong>${esc(x.when)}</strong> · `:""}${esc(x.text)}</span><button class="btn s g" data-act="ftoday" data-id="${x.id}">To today</button><button class="x" data-act="unfuture" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join(""):`<p class="empty">Ideas and tasks for another day.</p>`)
- +`<form class="add" data-form="future"><input name="t" placeholder="Future quest" aria-label="Future quest" required autocomplete="off"><input name="when" placeholder="When (optional)" aria-label="When" style="flex:0 1 130px" autocomplete="off"><button class="btn">Add</button></form>`},
+research(){const r=S.set.research||[],tab=S.rtab||"question",lbl={question:"Questions",paper:"Papers to read"};
+ const list=r.filter(x=>x.kind===tab).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+ return`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${Object.entries(lbl).map(([k,v])=>`<button class="pill" data-act="rtab" data-k="${k}" aria-pressed="${tab===k}">${v} (${r.filter(x=>x.kind===k&&!x.done).length})</button>`).join("")}</div>
+ ${list.map(x=>`<div class="row"><input type="checkbox" id="r-${x.id}" data-act="rdone" data-id="${x.id}" ${x.done?"checked":""}><label for="r-${x.id}" class="${x.done?"done":""}">${esc(x.text)}</label>${/^https:\/\//i.test(x.link||"")?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="small">open</a>`:""}<button class="x" data-act="rdel" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("")||`<p class="empty">${tab==="question"?"Questions you might want to research.":"Papers and articles you want to read."}</p>`}
+ <form class="add" data-form="research"><input id="add-research-${tab}" name="t" placeholder="${tab==="question"?"A research question":"Paper title or citation"}" aria-label="New ${tab==="question"?"research question":"paper"}" required autocomplete="off">${tab==="paper"?`<input name="link" type="url" placeholder="Link (optional)" aria-label="Link to the paper" autocomplete="off">`:""}<button class="btn">Add</button></form>
+ <p class="small" style="margin:8px 0 0">Tick a ${tab==="question"?"question once you’ve explored it":"paper once you’ve read it"}.</p>`},
+fun(){const lists=funLists(),l=lists.find(x=>x.id===S.ftab)||lists[0],items=[...l.items].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+ return`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${lists.map(x=>`<button class="pill" data-act="ftab" data-id="${x.id}" aria-pressed="${x.id===l.id}">${esc(x.name)} (${x.items.filter(i=>!i.done).length})</button>`).join("")}</div>
+ ${items.map(i=>`<div class="row"><input type="checkbox" id="fi-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="fi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label><button class="x" data-act="fdel" data-l="${l.id}" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")||`<p class="empty">Nothing here yet.</p>`}
+ <form class="add" data-form="funitem" data-l="${l.id}"><input id="add-fun-${l.id}" name="t" placeholder="Add to ${esc(l.name.toLowerCase())}" aria-label="Add to ${esc(l.name)}" required autocomplete="off"><button class="btn">Add</button></form>
+ ${S.fdelAsk===l.id?`<div class="banner" style="margin:10px 0 0">Delete “${esc(l.name)}” and its ${l.items.length} item(s)?<button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:`<details style="border:0;padding-bottom:0"><summary class="small">Make a new list${l.id==="movies"||l.id==="books"?"":" or delete this one"}</summary><form class="add" data-form="funlist"><input name="name" placeholder="e.g. Places to visit, games to play" aria-label="New list name" required autocomplete="off"><button class="btn g">Create list</button></form>${l.id==="movies"||l.id==="books"?"":`<button class="btn s g" data-act="flistask" data-id="${l.id}" style="margin-top:8px">Delete “${esc(l.name)}”</button>`}</details>`}`},
 cal(){return`${legend()}${week(wkStart(new Date()),true)}<p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`}
 };
+function funLists(){if(!S.set.fun||!Array.isArray(S.set.fun.lists))S.set.fun=defSet().fun;return S.set.fun.lists}
+const saveFun=()=>{S.set.fun={lists:[...funLists()]};saveSet()};
 function mlist(m,n){return`<div class="between small"><span>${esc(period(m))}</span><span>${n} of ${m.items.length}</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${m.items.length?n/m.items.length*100:0}%"></i></div>
  ${m.items.map(i=>`<div class="row"><input type="checkbox" id="mi-${i.id}" data-act="mtick" data-l="${m.id}" data-i="${i.id}" ${i.done?"checked":""}><label for="mi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label>${i.done?"":`<button class="btn s g" data-act="mtoday" data-l="${m.id}" data-i="${i.id}" aria-label="Add ${esc(i.text)} to today">To today</button>`}<button class="x" data-act="munitem" data-l="${m.id}" data-i="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")}
  <form class="add" data-form="mitem" data-l="${m.id}"><input id="add-mi-${m.id}" name="t" placeholder="Add a goal" aria-label="New goal for ${esc(m.name)}" required autocomplete="off"><button class="btn">Add</button></form>`}
@@ -459,10 +494,10 @@ function vStudy(){const wd=weekDates(),mx=Math.max(60,...wd.map(d=>day(d).focusM
 function vJournal(){const past=Object.values(S.days).filter(d=>d.date<today()&&(d.mood||d.moodNote||d.dump)).sort((a,b)=>b.date.localeCompare(a.date));
  return`<header class="top"><div class="tl"><h1>Mood Journal</h1>${icon("moon","width:30px;height:30px")}</div></header>
  <div class="cols"><section class="card t-lav"><h2 class="hd"><span>Today’s mood</span></h2><div class="bd">${R.mood()}</div></section><section class="card t-sage"><h2 class="hd"><span>Thought Dump</span></h2><div class="bd">${R.dump()}</div></section></div>
- <div class="panel" style="margin-top:18px"><h2>Earlier pages</h2>${past.map(d=>`<details><summary><strong>${fmtD(d.date)}</strong>${d.mood?`<span class="pill">${esc(d.mood)}</span>`:""}<span>${esc(d.moodNote)}</span></summary><p style="white-space:pre-wrap">${esc(d.dump)||'<span class="empty">No thought dump.</span>'}</p></details>`).join("")||`<p class="empty">Your past entries will gather here.</p>`}</div>`}
+ <div class="panel" style="margin-top:18px"><h2>Earlier pages</h2>${past.map(d=>`<details><summary><strong>${fmtD(d.date)}</strong>${d.roll?d20(+d.roll,30):""}${d.mood?`<span class="pill">${esc(d.mood)}</span>`:""}<span>${esc(d.moodNote)}</span></summary><p style="white-space:pre-wrap">${esc(d.dump)||'<span class="empty">No thought dump.</span>'}</p></details>`).join("")||`<p class="empty">Your past entries will gather here.</p>`}</div>`}
 function vArchive(){const past=Object.values(S.days).filter(d=>d.date<today()).sort((a,b)=>b.date.localeCompare(a.date));
  return`<header class="top"><div class="tl"><h1>Archive of Days</h1>${icon("key","width:46px;height:24px")}</div></header><div class="panel">
- ${past.map(d=>{const dn=d.tasks.filter(x=>x.done).length;return`<details><summary><strong>${fmtD(d.date,{weekday:"long",day:"numeric",month:"long"})}</strong><span class="small">${dn} of ${d.tasks.length} quests${d.sealed?" · sealed":""}${d.mood?" · "+esc(d.mood):""}${(d.spends||[]).length?" · "+esc(money(sumSp(d.date)))+" spent":""}</span></summary>
+ ${past.map(d=>{const dn=d.tasks.filter(x=>x.done).length;return`<details><summary><strong>${fmtD(d.date,{weekday:"long",day:"numeric",month:"long"})}</strong><span class="small">${dn} of ${d.tasks.length} quests${d.sealed?" · sealed":""}${d.mood?" · "+(d.roll?"rolled "+d.roll+", ":"")+esc(d.mood):""}${(d.spends||[]).length?" · "+esc(money(sumSp(d.date)))+" spent":""}</span></summary>
  <div class="cols" style="padding:8px 0">${d.main?`<div><strong>Main quest</strong><p style="margin:4px 0">${esc(d.main)}</p></div>`:""}
  <div><strong>Quests</strong>${[...d.tasks,...d.bonus].map(x=>`<div class="${x.done?"done":""}">${esc(x.text)}${x.moved?" (moved)":""}</div>`).join("")||'<div class="empty">None</div>'}</div>
  <div><strong>Body</strong><div>Meals: ${["breakfast","lunch","dinner"].map(m=>d.meals[m]?m+" "+esc(d.meals[m]):"").filter(Boolean).join(", ")||"none logged"}</div><div>Water: ${d.water} · Focus: ${d.focusMin||0} min · Candles: ${d.candles||0}</div><div>Medication taken: ${Object.keys(d.meds||{}).length}</div></div>
@@ -478,8 +513,8 @@ function vSetup(){const s=S.set;return`<header class="top"><div class="tl"><h1>S
  <label class="row"><input type="checkbox" data-s="gcal" ${s.gcal?"checked":""}><span class="grow">Sync classes, meetings, deadlines, appointments and exams</span></label>
  <label class="row"><input type="checkbox" data-s="gcalOther" ${s.gcalOther?"checked":""}><span class="grow">Also show other Google events</span></label>
  <p class="small">${esc(gline())} ${gbtn()}</p><p class="small">Events are sorted by words in their titles, such as lecture, exam, due, dentist or meeting.</p></div>
- <div class="panel"><h2>Potions &amp; remedies</h2>${(s.meds||[]).map(m=>`<div class="row"><span class="grow"><strong>${esc(m.time)}</strong> · ${esc(m.name)} ${esc(m.dose||"")}</span><button class="x" data-act="unmed" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}${R.meds().split('<form')[1]?'<form'+R.meds().split('<form')[1]:""}</div>
- <div class="panel"><h2>Habits</h2>${(s.habits||[]).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><button class="x" data-act="unhabit" data-id="${h.id}" aria-label="Remove ${esc(h.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}</div>
+ <div class="panel"><h2>Potions &amp; remedies</h2>${(s.meds||[]).map(m=>`<div class="row" style="flex-wrap:wrap"><span class="grow">${esc(m.name)} <span class="small">${esc(m.dose||"")}</span></span><span style="display:flex;gap:4px">${SLOTS.map(([sl,l])=>`<button class="pill" data-act="medslot" data-id="${m.id}" data-slot="${sl}" aria-pressed="${medSlots(m).includes(sl)}">${l}</button>`).join("")}</span><button class="x" data-act="unmed" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}${R.meds().split('<form')[1]?'<form'+R.meds().split('<form')[1]:""}</div>
+ <div class="panel"><h2>Habits</h2>${(s.habits||[]).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><label class="small" style="display:flex;align-items:center;gap:6px">Times a day <input class="fld" type="number" min="1" max="20" style="width:70px;flex:none;min-height:40px" data-htarget="${h.id}" value="${h.target||1}"></label><button class="x" data-act="unhabit" data-id="${h.id}" aria-label="Remove ${esc(h.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}</div>
  <div class="panel"><h2>Account &amp; data</h2>${S.mode==="db"?`<p class="small" style="margin-top:0">Signed in as ${esc(user&&user.email)}. Everything syncs to each device you sign in on.</p><button class="btn s g" data-act="signout">Sign out</button>`:`<p class="small" style="margin-top:0">${S.setupMissing?"Firebase isn’t set up yet (see the README), so changes are saved on this device only.":"Not signed in, so changes are saved on this device only."}</p>${S.setupMissing?"":`<button class="btn s" data-act="signin">Sign in with Google</button>`}`}
  <div class="add"><button class="btn s g" data-act="export">Download my data</button></div>
  <label class="small" for="imp" style="display:block;margin-top:12px">Import data: paste an export from Daily Rituals</label><textarea id="imp" style="min-height:80px"></textarea><button class="btn s g" data-act="import" style="margin-top:6px">Import</button></div></div>`}
@@ -510,7 +545,7 @@ const ACT={
  seal:()=>{const d=mday(T0()),tm=ymd(addD(new Date(),1)),n=mday(tm);d.tasks.forEach(t=>{if(!t.done&&!t.moved){n.tasks.push({...t,id:nid(),carried:true});t.moved=true}});d.sealed=true;S.sealAsk=false;saveDay(T0());saveDay(tm);toast("Day sealed and archived. Unfinished quests wait for you tomorrow.")},
  unseal:()=>{mday(T0()).sealed=false;saveDay(T0())},
  weather:b=>{const d=mday(T0());d.weather=d.weather===b.dataset.wx?"":b.dataset.wx;saveDay(T0())},
- mood:b=>{const d=mday(T0());d.mood=d.mood===b.dataset.m?"":b.dataset.m;saveDay(T0())},
+ roll:b=>{const d=mday(T0()),n=+b.dataset.n;d.roll=d.roll===n?0:n;d.mood=d.roll?band(d.roll)[2]:"";saveDay(T0())},
  theme:()=>{S.set.theme=isDark()?"light":"dark";theme();saveSet()},
  arr:()=>S.arr=!S.arr,
  wup:b=>{const o=order(),i=o.indexOf(b.dataset.id);if(i>0){o.splice(i,1);o.splice(i-1,0,b.dataset.id);setOrder(o)}},
@@ -529,8 +564,11 @@ const ACT={
  tpause:()=>{T.left=tLeft();T.running=false;saveT()},
  treset:()=>{T.running=false;T.phase="focus";T.left=S.set.focus*60;T.strays=0;saveT()},
  pickup:()=>{const d=mday(T0());d.pickups=(d.pickups||0)+1;if(T.running&&T.phase==="focus")T.strays++;saveT();saveDay(T0())},
- habit:b=>{const d=mday(b.dataset.d);d.habits={...d.habits,[b.dataset.h]:!d.habits[b.dataset.h]};saveDay(b.dataset.d)},
- med:b=>{const d=mday(T0());const m={...d.meds};if(m[b.dataset.id])delete m[b.dataset.id];else m[b.dataset.id]=hm(new Date());d.meds=m;saveDay(T0())},
+ habit:b=>{const h=(S.set.habits||[]).find(x=>x.id===b.dataset.h);if(!h)return;const tg=h.target||1,v=hval(b.dataset.d,h),d=mday(b.dataset.d);d.habits={...d.habits,[h.id]:v>=tg?0:v+1};saveDay(b.dataset.d)},
+ med:b=>{const d=mday(T0()),md=(S.set.meds||[]).find(x=>x.id===b.dataset.id);if(!md)return;const sl=b.dataset.slot,k=md.id+":"+sl,m={...d.meds};
+  if(taken(d,md,sl)){delete m[k];delete m[md.id]}else m[k]=hm(new Date());d.meds=m;saveDay(T0())},
+ medslot:b=>{const md=(S.set.meds||[]).find(x=>x.id===b.dataset.id);if(!md)return;const cur=medSlots(md),sl=b.dataset.slot;const nx=cur.includes(sl)?cur.filter(x=>x!==sl):[...cur,sl];
+  if(!nx.length)return toast("A medication needs at least one time of day.");md.slots=SLOTS.map(x=>x[0]).filter(x=>nx.includes(x));S.set.meds=[...S.set.meds];saveSet()},
  ate:b=>{const d=mday(T0());d.meals={...d.meals,[b.dataset.m]:hm(new Date())};saveDay(T0())},
  uneat:b=>{const d=mday(T0());const m={...d.meals};delete m[b.dataset.m];d.meals=m;saveDay(T0())},
  snack:()=>{const d=mday(T0());d.snacks=[...(d.snacks||[]),hm(new Date())];saveDay(T0())},
@@ -539,6 +577,14 @@ const ACT={
  unspend:b=>{const d=mday(T0());d.spends=d.spends.filter(s=>s.id!==b.dataset.id);saveDay(T0())},
  ftoday:b=>{const f=S.set.future.find(x=>x.id===b.dataset.id);if(!f)return;mday(T0()).tasks.push({id:nid(),text:f.text,done:false});S.set.future=S.set.future.filter(x=>x!==f);saveDay(T0());saveSet();toast("Moved to today.")},
  unfuture:b=>{S.set.future=S.set.future.filter(x=>x.id!==b.dataset.id);saveSet()},
+ rtab:b=>S.rtab=b.dataset.k,
+ rdone:b=>{const x=(S.set.research||[]).find(r=>r.id===b.dataset.id);if(x){x.done=!x.done;S.set.research=[...S.set.research];saveSet()}},
+ rdel:b=>{S.set.research=(S.set.research||[]).filter(r=>r.id!==b.dataset.id);saveSet()},
+ ftab:b=>{S.ftab=b.dataset.id;S.fdelAsk=null},
+ fdone:b=>{const l=funLists().find(x=>x.id===b.dataset.l),i=l&&l.items.find(x=>x.id===b.dataset.id);if(i){i.done=!i.done;saveFun()}},
+ fdel:b=>{const l=funLists().find(x=>x.id===b.dataset.l);if(l){l.items=l.items.filter(x=>x.id!==b.dataset.id);saveFun()}},
+ flistask:b=>S.fdelAsk=b.dataset.id,flistno:()=>S.fdelAsk=null,
+ flistyes:b=>{S.set.fun={lists:funLists().filter(x=>x.id!==b.dataset.id)};S.fdelAsk=null;S.ftab="movies";saveSet()},
  cview:b=>{S.calView=b.dataset.v;gsync()},
  cnav:b=>{const n=+b.dataset.n;if(!n)S.anchor=new Date();else if(S.calView==="week")S.anchor=addD(S.anchor,7*n);else S.anchor=new Date(S.anchor.getFullYear(),S.anchor.getMonth()+n,1);gsync()},
  calday:b=>{S.anchor=pdate(b.dataset.d);S.calView="week";gsync()},
@@ -563,9 +609,13 @@ const ACT={
 const FORM={
  task:f=>{const t=f.t.value.trim();if(!t)return;const d=mday(T0()),k=f.dataset.k,x={id:nid(),text:t,done:false};const l=f.l&&f.l.value;
   if(l){const m=S.masters.find(m=>m.id===l);if(m){const it={id:nid(),text:t,done:false};m.items.push(it);x.link={l,i:it.id};saveM(m)}}d[k].push(x);saveDay(T0())},
- habit:f=>{const t=f.t.value.trim();if(t){S.set.habits=[...(S.set.habits||[]),{id:nid(),name:t}];saveSet()}},
- med:f=>{S.set.meds=[...(S.set.meds||[]),{id:nid(),time:f.time.value,name:f.name.value.trim(),dose:f.dose.value.trim()}];saveSet()},
+ habit:f=>{const t=f.t.value.trim();const tg=Math.max(1,Math.min(20,Math.round(+f.target.value)||1));if(t){S.set.habits=[...(S.set.habits||[]),{id:nid(),name:t,target:tg}];saveSet()}},
+ med:f=>{const sl=[...f.querySelectorAll('input[name=slot]:checked')].map(x=>x.value);if(!sl.length)return toast("Pick morning, afternoon or night.");
+  S.set.meds=[...(S.set.meds||[]),{id:nid(),name:f.name.value.trim(),dose:f.dose.value.trim(),slots:sl}];saveSet()},
  spend:f=>{const a=parseFloat(f.amt.value.replace(/[^0-9.]/g,""));if(isNaN(a))return toast("Enter an amount as a number.");const d=mday(T0());d.spends=[...(d.spends||[]),{id:nid(),name:f.name.value.trim(),amt:a,cat:f.cat.value,at:hm(new Date())}];saveDay(T0())},
+ research:f=>{const t=f.t.value.trim();if(!t)return;S.set.research=[...(S.set.research||[]),{id:nid(),kind:S.rtab||"question",text:t,link:f.link?f.link.value.trim():"",done:false}];saveSet()},
+ funitem:f=>{const l=funLists().find(x=>x.id===f.dataset.l),t=f.t.value.trim();if(l&&t){l.items.push({id:nid(),text:t,done:false});saveFun()}},
+ funlist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
  future:f=>{S.set.future=[...(S.set.future||[]),{id:nid(),text:f.t.value.trim(),when:f.when.value.trim()}];saveSet()},
  mitem:f=>{const m=S.masters.find(m=>m.id===f.dataset.l);const t=f.t.value.trim();if(m&&t){m.items.push({id:nid(),text:t,done:false});saveM(m)}},
  master:f=>{const k=f.kind.value,ws=wkStart(new Date()),nx=k.endsWith("+")?7:0,kind=k.replace("+","");
@@ -579,6 +629,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const fn=FORM[f.dataset.form];if(fn){Promise.resolve(fn(f)).then(()=>{if(f.dataset.form!=="event")render(true)})}});
 document.addEventListener("input",e=>{const el=e.target;if(el.dataset&&el.dataset.f){const d=mday(T0());d[el.dataset.f]=el.value;saveDay(T0(),700)}});
 document.addEventListener("change",e=>{const el=e.target;
+ if(el.dataset.htarget){const h=(S.set.habits||[]).find(x=>x.id===el.dataset.htarget);if(h){h.target=Math.max(1,Math.min(20,Math.round(+el.value)||1));S.set.habits=[...S.set.habits];saveSet();render(true)}}
  if(el.dataset.meal){const d=mday(T0());d.meals={...d.meals,[el.dataset.meal]:el.value};saveDay(T0())}
  if(el.dataset.s){const k=el.dataset.s;S.set[k]=el.type==="checkbox"?el.checked:el.type==="number"?Math.max(0,+el.value||0):el.value;saveSet();
   if(k==="gcal"||k==="gcalOther"){gKey="";gsync()}if((k==="focus"||k==="brk")&&!T.running){T.left=(T.phase==="focus"?S.set.focus:S.set.brk)*60;saveT()}render(true)}});
