@@ -25,6 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tag{font-size:14px;color:#B7A6AF;padding:4px 12px 16px;font-style:italic}
 .side a{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:5px;color:#E9DDE3;text-decoration:none}
 .side a:hover{background:#2F2229}.side a.on{background:#5A1730;color:#fff}
+.x.star{color:#C9A24B;font-size:19px}.x.star[aria-pressed="true"]{color:#E3A33B}
 .side .q{color:#B7A6AF;font-size:22px;padding:18px 8px}
 #sidemood{margin:14px 4px 0;padding:12px 8px 4px;border-top:1px solid #4A3A42;color:var(--ink)}
 #sidemood .dice{gap:3px}#sidemood .die{min-height:38px;font-size:16px}
@@ -176,9 +177,11 @@ main{padding-bottom:110px}
 <nav class="side" aria-label="Main">
 <div class="logo">Daily Rituals</div>
 <div class="tag">a grimoire for ordinary days</div>
-<a href="#today" data-nav="today">Today's Quest</a>
+<a href="#today" data-nav="today">Dashboard</a>
+<a href="#rituals" data-nav="rituals">Daily Rituals</a>
+<a href="#todo" data-nav="todo">To-Do Lists</a>
+<a href="#extra" data-nav="extra">Extracurriculars</a>
 <a href="#calendar" data-nav="calendar">Grimoire Calendar</a>
-<a href="#lists" data-nav="lists">Master Lists</a>
 <a href="#study" data-nav="study">Study Sanctum</a>
 <a href="#journal" data-nav="journal">Mood Journal</a>
 <a href="#archive" data-nav="archive">Archive of Days</a>
@@ -195,9 +198,9 @@ main{padding-bottom:110px}
 </div>
 <nav class="tabs" aria-label="Sections">
 <a href="#today" data-nav="today">Today</a>
-<a href="#calendar" data-nav="calendar">Calendar</a>
-<a href="#study" data-nav="study">Study</a>
-<a href="#journal" data-nav="journal">Journal</a>
+<a href="#rituals" data-nav="rituals">Rituals</a>
+<a href="#todo" data-nav="todo">To-Do</a>
+<a href="#extra" data-nav="extra">Fun</a>
 <a href="#more" data-nav="more">More</a>
 </nav>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -219,13 +222,17 @@ const SLOTS=[["morning","Morning","until 12:00"],["afternoon","Afternoon","12:00
 const SLOT_START={morning:0,afternoon:720,night:1020},SLOT_END={morning:720,afternoon:1020,night:1680};
 const GCAL="Google Calendar";
 const W={
- cal:{t:"Grimoire Calendar",c:"lav",wide:1,d:"moon"},main:{t:"Main Quest",c:"sage",d:"spark"},log:{t:"Quest Log",c:"rose",d:"rose"},
- bonus:{t:"Bonus Quests",c:"lav",d:"spark"},masters:{t:"Master Lists",c:"gold",d:"book"},study:{t:"Study Sanctum",c:"night",d:"candle"},
+ agenda:{t:"Today’s Calendar",c:"lav",d:"moon"},priority:{t:"Priority Quests",c:"sage",d:"spark"},dump:{t:"Thought Dump",c:"rose",d:"book"},
+ log:{t:"Daily Quest Log",c:"rose",d:"rose"},bonus:{t:"Bonus Quests",c:"lav",d:"spark"},masters:{t:"Weekly & Weekend Goals",c:"gold",d:"book"},
+ research:{t:"Research Scrolls",c:"lav",d:"book"},coursework:{t:"Coursework",c:"sage",d:"candle"},learning:{t:"Extra Learning",c:"gold",d:"spark"},
  habits:{t:"Habit Ledger",c:"sage",d:"spark"},meds:{t:"Potions & Remedies",c:"lav",d:"potion"},meals:{t:"Meal Log",c:"rose",d:"rose"},
- water:{t:"Water Vials",c:"sage",d:"water"},sleep:{t:"Night Watch",c:"night",d:"moon"},dump:{t:"Thought Dump",c:"sage",d:"book"},
- coin:{t:"Coin Purse",c:"gold",d:"coin"},research:{t:"Research Scrolls",c:"lav",d:"book"},fun:{t:"Fun Things to Do",c:"rose",d:"spark"}};
-const DEF={wide:["cal","main","log","bonus","study","habits","sleep","masters","meds","meals","water","mood","dump","coin","research","fun"],
- narrow:["main","log","meds","cal","meals","sleep","study","masters","bonus","habits","water","mood","dump","coin","research","fun"]};
+ water:{t:"Water Vials",c:"sage",d:"water"},sleep:{t:"Night Watch",c:"night",d:"moon"},coin:{t:"Coin Purse",c:"gold",d:"coin"},
+ movies:{t:"Movies to Watch",c:"night",d:"moon"},reading:{t:"Immediate Reading List",c:"rose",d:"book"},fun:{t:"More Fun Lists",c:"lav",d:"spark"}};
+const PAGES={
+ today:{t:"Today’s Quest",wide:["priority","agenda","dump"],narrow:["priority","agenda","dump"]},
+ rituals:{t:"Daily Rituals",wide:["sleep","habits","water","coin","meds","meals"],narrow:["sleep","habits","water","coin","meds","meals"]},
+ todo:{t:"To-Do Lists",wide:["log","masters","bonus","research","coursework","learning"],narrow:["log","masters","coursework","research","learning","bonus"]},
+ extra:{t:"Extracurriculars",wide:["movies","reading","fun"],narrow:["movies","reading","fun"]}};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -247,7 +254,7 @@ const qOfDay=(n=0)=>QUOTES[(Math.floor(Date.now()/864e5)+n)%QUOTES.length];
 const LS={get(k){try{return JSON.parse(localStorage.getItem("dr:"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("dr:"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("dr:"+k)}catch(e){}},
  keys(p){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("dr:"+p))o.push(k.slice(3))}}catch(e){}return o}};
 
-const defSet=()=>({theme:null,currency:"₹",budget:2000,waterGoal:8,focus:25,brk:5,meds:[],habits:[],rewards:[],candles:0,future:[],research:[],fun:{lists:[{id:"movies",name:"Movies to watch",items:[]},{id:"books",name:"Books to read",items:[]}]},layout:{},hidden:{},gcal:true,gcalOther:false});
+const defSet=()=>({theme:null,currency:"₹",budget:2000,waterGoal:8,focus:25,brk:5,meds:[],habits:[],rewards:[],candles:0,future:[],research:[],fun:{lists:[{id:"movies",name:"Movies to watch",items:[]},{id:"books",name:"Immediate reading list",items:[]}]},layout:{},hidden:{},gcal:true,gcalOther:false});
 const blankDay=date=>({kind:"day",date,main:"",tasks:[],bonus:[],weather:"",mood:"",moodNote:"",dump:"",meals:{},snacks:[],water:0,meds:{},habits:{},spends:[],focusMin:0,strays:0,pickups:0,candles:0,sealed:false});
 const S={mode:"loading",set:defSet(),days:{},masters:[],events:[],gcal:[],gstate:"off",gmsg:"",arr:false,calView:"week",anchor:new Date(),mtab:null,narrow:matchMedia("(max-width:760px)").matches,sealAsk:false,dirty:false,cur:today()};
 let fs=null,FB=null,user=null,base="",gtok=null,gexp=0;const CFG=window.DR_CONFIG||{};
@@ -311,17 +318,18 @@ async function signIn(){const p=new FB.GoogleAuthProvider();try{await FB.signInW
 function theme(){const t=S.set.theme||(document.documentElement.dataset.theme)||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
  document.documentElement.classList.toggle("dark",t==="dark")}
 const isDark=()=>document.documentElement.classList.contains("dark");
-const lk=()=>S.narrow?"narrow":"wide";
-function order(){const o=(S.set.layout||{})[lk()]||DEF[lk()];const r=o.filter(k=>W[k]);Object.keys(W).forEach(k=>{if(!r.includes(k))r.push(k)});return r}
+const pg=()=>PAGES[route()]?route():"today",lk=()=>pg()+":"+(S.narrow?"narrow":"wide");
+function order(){const P=PAGES[pg()],o=(S.set.layout||{})[lk()]||P[S.narrow?"narrow":"wide"];const r=o.filter(k=>P.wide.includes(k));P.wide.forEach(k=>{if(!r.includes(k))r.push(k)});return r}
 const hidden=()=>(S.set.hidden||{})[lk()]||[];
 function setOrder(o){S.set.layout={...(S.set.layout||{}),[lk()]:o};saveSet()}
 function setHidden(h){S.set.hidden={...(S.set.hidden||{}),[lk()]:h};saveSet()}
 
 /* ---------- derived ---------- */
+function perm(id,name){let m=S.masters.find(x=>x.id===id);if(!m){m={id,name,kind:"perm",items:[],archived:false,created:0};S.masters.push(m)}return m}
 function activeMasters(){const ws=ymd(wkStart(new Date()));
- return S.masters.filter(m=>!m.archived&&(m.kind==="oneoff"||ymd(wkStart(pdate(m.start||today())))===ws)).sort((a,b)=>(a.created||0)-(b.created||0))}
+ return S.masters.filter(m=>!m.archived&&m.kind!=="perm"&&(m.kind==="oneoff"||ymd(wkStart(pdate(m.start||today())))===ws)).sort((a,b)=>(a.created||0)-(b.created||0))}
 const listName=id=>(S.masters.find(m=>m.id===id)||{}).name||"master list";
-function period(m){if(m.kind==="oneoff")return"Ongoing";const s=pdate(m.start);
+function period(m){if(m.kind==="perm")return"Always open";if(m.kind==="oneoff")return"Ongoing";const s=pdate(m.start);
  return m.kind==="weekend"?"Weekend of "+fmtD(m.start,{day:"numeric",month:"short"})+" – "+addD(s,1).toLocaleDateString(undefined,{day:"numeric",month:"short"}):"Week of "+fmtD(m.start,{day:"numeric",month:"short"})}
 const money=n=>S.set.currency+(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 const sumSp=d=>(day(d).spends||[]).reduce((a,s)=>a+(+s.amt||0),0);
@@ -405,9 +413,9 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;
 
 /* ---------- widget bodies ---------- */
 function rows(key,items){const sealed=day(today()).sealed;
- return items.length?items.map(x=>`<div class="row"><input type="checkbox" id="c-${x.id}" data-act="tick" data-k="${key}" data-id="${x.id}" ${x.done?"checked":""}><label for="c-${x.id}" class="${x.done?"done":""}">${esc(x.text)}${x.moved?' <span class="small">(moved to tomorrow)</span>':""}</label>${x.link?`<span class="pill">${esc(listName(x.link.l))}</span>`:""}<button class="x" data-act="untask" data-k="${key}" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("")
+ return items.length?items.map(x=>`<div class="row"><input type="checkbox" id="c-${x.id}" data-act="tick" data-k="${key}" data-id="${x.id}" ${x.done?"checked":""}><label for="c-${x.id}" class="${x.done?"done":""}">${esc(x.text)}${x.moved?' <span class="small">(moved to tomorrow)</span>':""}</label>${x.link?`<span class="pill">${esc(listName(x.link.l))}</span>`:""}${key==="tasks"?`<button class="x star" data-act="star" data-id="${x.id}" aria-pressed="${!!x.star}" aria-label="${x.star?"Unpin":"Pin"} ${esc(x.text)} as a priority" title="Priority">${x.star?"★":"☆"}</button>`:""}<button class="x" data-act="untask" data-k="${key}" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("")
  :`<p class="empty">${key==="tasks"?"No quests yet. What needs doing today?":"Little extras, if the day allows."}</p>`}
-function linkSel(){const ms=activeMasters();return ms.length?`<select name="l" aria-label="Also add to a master list"><option value="">Today only</option>${ms.map(m=>`<option value="${m.id}">Also on: ${esc(m.name)}</option>`).join("")}</select>`:""}
+function linkSel(){const ms=[...activeMasters(),perm("coursework","Coursework"),perm("learning","Extra learning")];return ms.length?`<select name="l" aria-label="Also add to a master list"><option value="">Today only</option>${ms.map(m=>`<option value="${m.id}">Also on: ${esc(m.name)}</option>`).join("")}</select>`:""}
 const R={
 main(){const d=day(today());return`<label class="sr" for="f-main">Main quest</label><input id="f-main" class="big" data-f="main" value="${esc(d.main)}" placeholder="The one thing that matters today" autocomplete="off">`},
 log(){const d=day(today());const done=d.tasks.filter(x=>x.done).length;
@@ -472,18 +480,37 @@ research(){const r=S.set.research||[],tab=S.rtab||"question",lbl={question:"Ques
  ${list.map(x=>`<div class="row"><input type="checkbox" id="r-${x.id}" data-act="rdone" data-id="${x.id}" ${x.done?"checked":""}><label for="r-${x.id}" class="${x.done?"done":""}">${esc(x.text)}</label>${/^https:\/\//i.test(x.link||"")?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="small">open</a>`:""}<button class="x" data-act="rdel" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("")||`<p class="empty">${tab==="question"?"Questions you might want to research.":"Papers and articles you want to read."}</p>`}
  <form class="add" data-form="research"><input id="add-research-${tab}" name="t" placeholder="${tab==="question"?"A research question":"Paper title or citation"}" aria-label="New ${tab==="question"?"research question":"paper"}" required autocomplete="off">${tab==="paper"?`<input name="link" type="url" placeholder="Link (optional)" aria-label="Link to the paper" autocomplete="off">`:""}<button class="btn">Add</button></form>
  <p class="small" style="margin:8px 0 0">Tick a ${tab==="question"?"question once you’ve explored it":"paper once you’ve read it"}.</p>`},
-fun(){const lists=funLists(),l=lists.find(x=>x.id===S.ftab)||lists[0],items=[...l.items].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
- return`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${lists.map(x=>`<button class="pill" data-act="ftab" data-id="${x.id}" aria-pressed="${x.id===l.id}">${esc(x.name)} (${x.items.filter(i=>!i.done).length})</button>`).join("")}</div>
- ${items.map(i=>`<div class="row"><input type="checkbox" id="fi-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="fi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label><button class="x" data-act="fdel" data-l="${l.id}" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")||`<p class="empty">Nothing here yet.</p>`}
- <form class="add" data-form="funitem" data-l="${l.id}"><input id="add-fun-${l.id}" name="t" placeholder="Add to ${esc(l.name.toLowerCase())}" aria-label="Add to ${esc(l.name)}" required autocomplete="off"><button class="btn">Add</button></form>
- ${S.fdelAsk===l.id?`<div class="banner" style="margin:10px 0 0">Delete “${esc(l.name)}” and its ${l.items.length} item(s)?<button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:`<details style="border:0;padding-bottom:0"><summary class="small">Make a new list${l.id==="movies"||l.id==="books"?"":" or delete this one"}</summary><form class="add" data-form="funlist"><input name="name" placeholder="e.g. Places to visit, games to play" aria-label="New list name" required autocomplete="off"><button class="btn g">Create list</button></form>${l.id==="movies"||l.id==="books"?"":`<button class="btn s g" data-act="flistask" data-id="${l.id}" style="margin-top:8px">Delete “${esc(l.name)}”</button>`}</details>`}`},
+agenda(){const t=today(),all=allEvents(),ev=evOn(t,all),tm=evOn(nextD(t),all);
+ return`${ev.length?ev.map(chip).join(""):`<p class="empty">Nothing on the calendar today.</p>`}${tm.length?`<p class="small" style="margin:12px 0 4px">Tomorrow</p>${tm.slice(0,4).map(chip).join("")}`:""}
+ <p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`},
+priority(){const d=day(today()),t=today(),soon=ymd(addD(pdate(t),3)),st=d.tasks.filter(x=>x.star);
+ const due=[...S.masters.filter(m=>m.kind==="perm").flatMap(m=>m.items.filter(i=>!i.done&&i.due&&i.due<=soon).map(i=>({text:i.text,due:i.due,src:m.name}))),
+  ...allEvents().filter(e=>(e.type==="deadline"||e.type==="exam")&&e.date>=t&&e.date<=soon).map(e=>({text:e.title,due:e.date,src:TYPES[e.type]}))].sort((a,b)=>a.due.localeCompare(b.due));
+ return`<label class="small" for="f-main">Main quest</label><input id="f-main" class="big" data-f="main" value="${esc(d.main)}" placeholder="The one thing that matters today" autocomplete="off">
+ <div style="margin-top:8px">${st.length?rows("tasks",st):`<p class="empty">Tap ☆ on a quest in your daily list to pin it here.</p>`}</div>
+ <form class="add" data-form="task" data-k="tasks" data-star="1"><input id="add-prio" name="t" placeholder="Add a priority quest" aria-label="New priority quest" autocomplete="off" required><button class="btn">Add</button></form>
+ ${due.length?`<p class="small" style="margin:14px 0 2px;font-weight:600">Due in the next 3 days</p>${due.map(x=>`<div class="row"><span class="grow">${esc(x.text)} <span class="small">· ${esc(x.src)}</span></span><span class="pill">${x.due===t?"today":esc(fmtD(x.due,{weekday:"short",day:"numeric"}))}</span></div>`).join("")}`:""}
+ <p class="small" style="margin:10px 0 0"><a href="#todo">All to-do lists</a></p>`},
+coursework(){const m=perm("coursework","Coursework");return mlist(m,m.items.filter(i=>i.done).length)},
+learning(){const m=perm("learning","Extra learning");return mlist(m,m.items.filter(i=>i.done).length)},
+movies(){return flist(funLists().find(x=>x.id==="movies"))},
+reading(){return flist(funLists().find(x=>x.id==="books"))},
+fun(){const lists=funLists().filter(x=>x.id!=="movies"&&x.id!=="books"),l=lists.find(x=>x.id===S.ftab)||lists[0];
+ return`${lists.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${lists.map(x=>`<button class="pill" data-act="ftab" data-id="${x.id}" aria-pressed="${x.id===l.id}">${esc(x.name)} (${x.items.filter(i=>!i.done).length})</button>`).join("")}</div>`:l?`<p class="small" style="margin:0 0 6px;font-weight:600">${esc(l.name)}</p>`:""}
+ ${l?flist(l):`<p class="empty">Make lists for anything else: places to visit, games to play, recipes to try.</p>`}
+ ${l&&S.fdelAsk===l.id?`<div class="banner" style="margin:10px 0 0">Delete “${esc(l.name)}” and its ${l.items.length} item(s)?<button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:l?`<p style="margin:8px 0 0"><button class="btn s g" data-act="flistask" data-id="${l.id}">Delete this list</button></p>`:""}
+ <form class="add" data-form="funlist"><input name="name" placeholder="New list, e.g. Places to visit" aria-label="New list name" required autocomplete="off"><button class="btn g">Make list</button></form>`},
 cal(){return`${legend()}${week(wkStart(pdate(today())),true)}<p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`}
 };
-function funLists(){if(!S.set.fun||!Array.isArray(S.set.fun.lists))S.set.fun=defSet().fun;return S.set.fun.lists}
+function funLists(){if(!S.set.fun||!Array.isArray(S.set.fun.lists))S.set.fun=defSet().fun;const L=S.set.fun.lists;
+ defSet().fun.lists.forEach(x=>{if(!L.some(y=>y.id===x.id))L.unshift({...x,items:[]})});const b=L.find(x=>x.id==="books");if(b&&b.name==="Books to read")b.name="Immediate reading list";return L}
+function flist(l){const items=[...l.items].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+ return`${items.map(i=>`<div class="row"><input type="checkbox" id="fi-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="fi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label><button class="x" data-act="fdel" data-l="${l.id}" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")||`<p class="empty">Nothing here yet.</p>`}
+ <form class="add" data-form="funitem" data-l="${l.id}"><input id="add-fun-${l.id}" name="t" placeholder="${l.id==="movies"?"A film to watch":l.id==="books"?"A book to read next":"Add to "+esc(l.name.toLowerCase())}" aria-label="Add to ${esc(l.name)}" required autocomplete="off"><button class="btn">Add</button></form>`}
 const saveFun=()=>{S.set.fun={lists:[...funLists()]};saveSet()};
 function mlist(m,n){return`<div class="between small"><span>${esc(period(m))}</span><span>${n} of ${m.items.length}</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${m.items.length?n/m.items.length*100:0}%"></i></div>
- ${m.items.map(i=>`<div class="row"><input type="checkbox" id="mi-${i.id}" data-act="mtick" data-l="${m.id}" data-i="${i.id}" ${i.done?"checked":""}><label for="mi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label>${i.done?"":`<button class="btn s g" data-act="mtoday" data-l="${m.id}" data-i="${i.id}" aria-label="Add ${esc(i.text)} to today">To today</button>`}<button class="x" data-act="munitem" data-l="${m.id}" data-i="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")}
- <form class="add" data-form="mitem" data-l="${m.id}"><input id="add-mi-${m.id}" name="t" placeholder="Add a goal" aria-label="New goal for ${esc(m.name)}" required autocomplete="off"><button class="btn">Add</button></form>`}
+ ${(m.id==="coursework"?[...m.items].sort((a,b)=>(a.done-b.done)||(a.due||"9").localeCompare(b.due||"9")):m.items).map(i=>`<div class="row"><input type="checkbox" id="mi-${i.id}" data-act="mtick" data-l="${m.id}" data-i="${i.id}" ${i.done?"checked":""}><label for="mi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label>${i.due?`<span class="pill" ${!i.done&&i.due<=ymd(addD(pdate(today()),2))?'style="background:var(--acc);color:var(--accInk);border-color:var(--acc)"':""}>due ${esc(fmtD(i.due,{day:"numeric",month:"short"}))}</span>`:""}${i.done?"":`<button class="btn s g" data-act="mtoday" data-l="${m.id}" data-i="${i.id}" aria-label="Add ${esc(i.text)} to today">To today</button>`}<button class="x" data-act="munitem" data-l="${m.id}" data-i="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")}
+ <form class="add" data-form="mitem" data-l="${m.id}"><input id="add-mi-${m.id}" name="t" placeholder="${m.id==="coursework"?"Assignment, problem set, reading…":m.id==="learning"?"A course, skill or tutorial":"Add a goal"}" aria-label="New item for ${esc(m.name)}" required autocomplete="off">${m.id==="coursework"?`<input name="due" type="date" class="fld" style="flex:0 0 150px" aria-label="Due date (optional)">`:""}<button class="btn">Add</button></form>`}
 function stats(){const d=day(today());return`<div class="stats"><div><b>${d.strays||0}</b><span class="small">times left page</span></div><div><b>${d.pickups||0}</b><span class="small">phone pickups</span></div><div><b>${Math.floor((d.focusMin||0)/60)}h ${(d.focusMin||0)%60}m</b><span class="small">focused today</span></div></div>`}
 const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span class="ev ev-${k}" style="padding:2px 8px">${v}</span>`).join("")}</div>`;
 function chip(e){return`<div class="ev ev-${TYPES[e.type]?e.type:"x"}"><span>${e.time?`<strong>${esc(e.time)}</strong> `:""}${esc(e.title)}<span class="sr"> (${TYPES[e.type]||"Other"})</span></span>${e.src==="google"?`<span class="gb" title="From Google Calendar">G</span>`:`<button class="x" data-act="unevent" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">×</button>`}</div>`}
@@ -499,12 +526,12 @@ function sideMood(){const d=day(today()),n=+d.roll||0,b=n?band(n):null;
  <a href="#journal" class="small" style="display:inline-flex;min-height:36px;align-items:center;padding:0;color:#E7A6B8">Past rolls &amp; journal</a>`}
 function card(id){const w=W[id];return`<section class="card t-${w.c} ${w.wide?"wide":""}" data-w="${id}" ${S.arr?'draggable="true"':""}><h2 class="hd"><span>${w.t}</span>${icon(w.d,"").replace("<svg",'<svg class="deco"')}${S.arr?`<span class="arrbtns"><button data-act="wup" data-id="${id}" aria-label="Move ${w.t} up">↑</button><button data-act="wdown" data-id="${id}" aria-label="Move ${w.t} down">↓</button><button data-act="whide" data-id="${id}" aria-label="Hide ${w.t}">Hide</button></span>`:""}</h2><div class="bd">${R[id]()}</div></section>`}
 const quote=n=>`<div class="q">${icon("spark")}${esc(qOfDay(n))}${icon("spark")}</div>`;
-function vToday(){const d=day(today()),now=new Date();const hid=hidden(),o=order().filter(k=>!hid.includes(k));let i=0;
- return`<header class="top"><div class="tl"><div aria-hidden="true" style="display:flex;align-items:flex-end">${icon("rose","width:40px;height:40px")}${icon("candle","width:22px;height:46px")}${icon("candle","width:17px;height:36px")}</div><div><h1>Today’s Quest</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${moon(now)}</div></div>${icon("bat","").replace("<svg",'<svg class="bat"')}</div>
- <div class="tools"><div style="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Weather">${WEATHER.map(w=>`<button class="pill" data-act="weather" data-wx="${w}" aria-pressed="${d.weather===w}">${w}</button>`).join("")}</div>
+function vPage(p){const P=PAGES[p],d=day(today()),now=new Date();const hid=hidden(),o=order().filter(k=>!hid.includes(k));let i=0;
+ return`<header class="top"><div class="tl"><div aria-hidden="true" style="display:flex;align-items:flex-end">${icon("rose","width:40px;height:40px")}${icon("candle","width:22px;height:46px")}${icon("candle","width:17px;height:36px")}</div><div><h1>${P.t}</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${moon(now)}</div></div>${icon("bat","").replace("<svg",'<svg class="bat"')}</div>
+ <div class="tools">${p==="today"?`<div style="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Weather">${WEATHER.map(w=>`<button class="pill" data-act="weather" data-wx="${w}" aria-pressed="${d.weather===w}">${w}</button>`).join("")}</div>`:""}
  <button class="btn g" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button><button class="btn" data-act="theme">${icon("moon","width:16px;height:16px")}${isDark()?"Day mode":"Night mode"}</button></div></header>
- ${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}
- ${d.closedAt&&Date.now()<d.closedAt+3600000?`<div class="banner">${icon("moon","width:22px;height:22px")}<span class="grow">Good night. Bedtime logged at ${hm(new Date(d.closedAt))}. This page turns over to tomorrow at ${hm(new Date(d.closedAt+3600000))}, and everything is already saved.</span><button class="btn s g" data-act="unbed">Not going to bed yet</button></div>`:""}
+ ${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout for this page is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}
+ ${(p==="today"||p==="rituals")&&d.closedAt&&Date.now()<d.closedAt+3600000?`<div class="banner">${icon("moon","width:22px;height:22px")}<span class="grow">Good night. Bedtime logged at ${hm(new Date(d.closedAt))}. This page turns over to tomorrow at ${hm(new Date(d.closedAt+3600000))}, and everything is already saved.</span><button class="btn s g" data-act="unbed">Not going to bed yet</button></div>`:""}
  ${quote(0)}<div class="grid ${S.arr?"arr":""}">${o.map(k=>{i++;return card(k)+(i===4?quote(1):i===9?quote(2):"")}).join("")}</div>`}
 function vCalendar(){const a=S.anchor,all=allEvents();let body,title;
  if(S.calView==="week"){const s=wkStart(a);title=s.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+addD(s,6).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});body=week(s,false)}
@@ -519,7 +546,7 @@ function vCalendar(){const a=S.anchor,all=allEvents();let body,title;
  ${canG?`<label style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" name="g" checked style="width:20px;height:20px;accent-color:var(--acc)"> Also add to Google Calendar</label>`:""}<button class="btn">Add</button></form>
  <p class="small" style="margin:8px 0 0">${canG?"Personal events stay in the planner. Classes, meetings, deadlines, appointments and exams go to Google too, if ticked.":""}</p></div>
  <div class="panel"><h2>${esc(title)}</h2>${legend()}${body}<p class="small" style="margin:12px 0 0">${esc(gline())} ${gbtn()}</p></div>`}
-function vLists(){const act=S.masters.filter(m=>!m.archived).sort((a,b)=>(b.start||"").localeCompare(a.start||"")),arc=S.masters.filter(m=>m.archived);
+function vLists(){const act=S.masters.filter(m=>!m.archived&&m.kind!=="perm").sort((a,b)=>(b.start||"").localeCompare(a.start||"")),arc=S.masters.filter(m=>m.archived&&m.kind!=="perm");
  return`<header class="top"><div class="tl"><h1>Master Lists</h1>${icon("book","width:34px;height:34px")}</div></header>
  <div class="panel"><h2>New master list</h2><p class="small" style="margin-top:0">Only make one when a week or weekend needs it. Tasks you add to today can be tagged to a list, and ticking either ticks both.</p>
  <form class="add" data-form="master"><input name="name" placeholder="Name, e.g. Weekly goals" aria-label="List name" required autocomplete="off"><select name="kind" aria-label="Type"><option value="weekly">This week</option><option value="weekly+">Next week</option><option value="weekend">This weekend</option><option value="weekend+">Next weekend</option><option value="oneoff">Ongoing (no dates)</option></select><button class="btn">Create</button></form></div>
@@ -560,9 +587,9 @@ function vSetup(){const s=S.set;return`<header class="top"><div class="tl"><h1>S
  <div class="panel"><h2>Account &amp; data</h2>${S.mode==="db"?`<p class="small" style="margin-top:0">Signed in as ${esc(user&&user.email)}. Everything syncs to each device you sign in on.</p><button class="btn s g" data-act="signout">Sign out</button>`:`<p class="small" style="margin-top:0">${S.setupMissing?"Firebase isn’t set up yet (see the README), so changes are saved on this device only.":"Not signed in, so changes are saved on this device only."}</p>${S.setupMissing?"":`<button class="btn s" data-act="signin">Sign in with Google</button>`}`}
  <div class="add"><button class="btn s g" data-act="export">Download my data</button></div>
  <label class="small" for="imp" style="display:block;margin-top:12px">Import data: paste an export from Daily Rituals</label><textarea id="imp" style="min-height:80px"></textarea><button class="btn s g" data-act="import" style="margin-top:6px">Import</button></div></div>`}
-function vMore(){return`<header class="top"><div class="tl"><h1>More</h1></div></header><div class="panel">${[["lists","Master Lists"],["archive","Archive of Days"],["setup","Setup"],["today","Today’s Quest"]].map(([h,t])=>`<div class="row"><a href="#${h}" class="grow" style="min-height:44px;display:flex;align-items:center">${t}</a></div>`).join("")}</div>${quote(3)}<div style="text-align:center;color:var(--char)">${icon("cat","width:70px;height:82px")}</div>`}
+function vMore(){return`<header class="top"><div class="tl"><h1>More</h1></div></header><div class="panel">${[["calendar","Grimoire Calendar"],["study","Study Sanctum"],["journal","Mood Journal & mood roll"],["lists","Manage weekly & weekend lists"],["archive","Archive of Days"],["setup","Setup"]].map(([h,t])=>`<div class="row"><a href="#${h}" class="grow" style="min-height:44px;display:flex;align-items:center">${t}</a></div>`).join("")}</div>${quote(3)}<div style="text-align:center;color:var(--char)">${icon("cat","width:70px;height:82px")}</div>`}
 function vSignin(){return`<div class="panel" style="max-width:520px;margin:8vh auto;text-align:center"><div aria-hidden="true">${icon("rose","width:56px;height:56px")}${icon("candle","width:28px;height:56px")}${icon("candle","width:22px;height:44px")}</div><h1 style="margin:8px 0">Daily Rituals</h1><p class="sub">${esc(qOfDay(0))}</p><p>Sign in with Google so your planner syncs between your laptop and phone.</p><button class="btn" data-act="signin">Sign in with Google</button><p><button class="btn s g" data-act="localmode">Use on this device only</button></p><div style="color:var(--char)">${icon("cat","width:52px;height:62px")}</div></div>`}
-const VIEWS={today:vToday,calendar:vCalendar,lists:vLists,study:vStudy,journal:vJournal,archive:vArchive,setup:vSetup,more:vMore};
+const VIEWS={today:()=>vPage("today"),rituals:()=>vPage("rituals"),todo:()=>vPage("todo"),extra:()=>vPage("extra"),calendar:vCalendar,lists:vLists,study:vStudy,journal:vJournal,archive:vArchive,setup:vSetup,more:vMore};
 const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"today"};
 function typing(){const a=document.activeElement;return a&&a.closest&&a.closest("#view")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/checkbox|radio|button|submit/.test(a.type))||a.tagName==="SELECT")}
 function render(force){
@@ -583,6 +610,7 @@ function tickItem(l,i){const m=S.masters.find(m=>m.id===l);const it=m&&m.items.f
  Object.values(S.days).forEach(d=>{if(d.date<T0())return;let ch=false;d.tasks.forEach(t=>{if(t.link&&t.link.l===l&&t.link.i===i){t.done=it.done;ch=true}});if(ch)saveDay(d.date)})}
 const ACT={
  tick:b=>tickTask(b.dataset.k,b.dataset.id),
+ star:b=>{const d=mday(T0()),x=d.tasks.find(t=>t.id===b.dataset.id);if(x){x.star=!x.star;saveDay(T0())}},
  untask:b=>{const d=mday(T0());d[b.dataset.k]=d[b.dataset.k].filter(t=>t.id!==b.dataset.id);saveDay(T0())},
  sealask:()=>S.sealAsk=true,sealno:()=>S.sealAsk=false,
  seal:()=>{sealDay(T0());S.sealAsk=false;toast("Day sealed and archived. Unfinished quests wait for you tomorrow.")},
@@ -630,7 +658,7 @@ const ACT={
  fdone:b=>{const l=funLists().find(x=>x.id===b.dataset.l),i=l&&l.items.find(x=>x.id===b.dataset.id);if(i){i.done=!i.done;saveFun()}},
  fdel:b=>{const l=funLists().find(x=>x.id===b.dataset.l);if(l){l.items=l.items.filter(x=>x.id!==b.dataset.id);saveFun()}},
  flistask:b=>S.fdelAsk=b.dataset.id,flistno:()=>S.fdelAsk=null,
- flistyes:b=>{S.set.fun={lists:funLists().filter(x=>x.id!==b.dataset.id)};S.fdelAsk=null;S.ftab="movies";saveSet()},
+ flistyes:b=>{S.set.fun={lists:funLists().filter(x=>x.id!==b.dataset.id)};S.fdelAsk=null;S.ftab=null;saveSet()},
  cview:b=>{S.calView=b.dataset.v;gsync()},
  cnav:b=>{const n=+b.dataset.n;if(!n)S.anchor=new Date();else if(S.calView==="week")S.anchor=addD(S.anchor,7*n);else S.anchor=new Date(S.anchor.getFullYear(),S.anchor.getMonth()+n,1);gsync()},
  calday:b=>{S.anchor=pdate(b.dataset.d);S.calView="week";gsync()},
@@ -653,7 +681,7 @@ const ACT={
   toast("Imported "+Object.keys(d.days||{}).length+" days, "+(d.masters||[]).length+" lists and "+(d.events||[]).length+" events.")}
 };
 const FORM={
- task:f=>{const t=f.t.value.trim();if(!t)return;const d=mday(T0()),k=f.dataset.k,x={id:nid(),text:t,done:false};const l=f.l&&f.l.value;
+ task:f=>{const t=f.t.value.trim();if(!t)return;const d=mday(T0()),k=f.dataset.k,x={id:nid(),text:t,done:false};const l=f.l&&f.l.value;if(f.dataset.star)x.star=true;
   if(l){const m=S.masters.find(m=>m.id===l);if(m){const it={id:nid(),text:t,done:false};m.items.push(it);x.link={l,i:it.id};saveM(m)}}d[k].push(x);saveDay(T0())},
  habit:f=>{const t=f.t.value.trim();const tg=Math.max(1,Math.min(20,Math.round(+f.target.value)||1));if(t){S.set.habits=[...(S.set.habits||[]),{id:nid(),name:t,target:tg}];saveSet()}},
  med:f=>{const sl=[...f.querySelectorAll('input[name=slot]:checked')].map(x=>x.value);if(!sl.length)return toast("Pick morning, afternoon or night.");
@@ -663,7 +691,7 @@ const FORM={
  funitem:f=>{const l=funLists().find(x=>x.id===f.dataset.l),t=f.t.value.trim();if(l&&t){l.items.push({id:nid(),text:t,done:false});saveFun()}},
  funlist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
  future:f=>{S.set.future=[...(S.set.future||[]),{id:nid(),text:f.t.value.trim(),when:f.when.value.trim()}];saveSet()},
- mitem:f=>{const m=S.masters.find(m=>m.id===f.dataset.l);const t=f.t.value.trim();if(m&&t){m.items.push({id:nid(),text:t,done:false});saveM(m)}},
+ mitem:f=>{const m=S.masters.find(m=>m.id===f.dataset.l);const t=f.t.value.trim();if(m&&t){m.items.push({id:nid(),text:t,done:false,...(f.due&&f.due.value?{due:f.due.value}:{})});saveM(m)}},
  master:f=>{const k=f.kind.value,ws=wkStart(new Date()),nx=k.endsWith("+")?7:0,kind=k.replace("+","");
   const m={id:nid(),name:f.name.value.trim(),kind,start:ymd(kind==="weekend"?addD(ws,5+nx):kind==="weekly"?addD(ws,nx):new Date()),items:[],archived:false,created:Date.now()};S.masters.push(m);S.mtab=m.id;saveM(m)},
  reward:f=>{S.set.rewards=[...(S.set.rewards||[]),{id:nid(),name:f.name.value.trim(),cost:Math.max(1,+f.cost.value||1)}];saveSet()},
