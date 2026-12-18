@@ -10,5 +10,8 @@ window.DR_CONFIG = {
     messagingSenderId: "PASTE_SENDER_ID",
     appId: "PASTE_APP_ID"
   },
+  // After your first sign-in, Setup shows your account ID. Paste it here to lock the
+  // planner to you: anyone else who signs in gets the "private room" screen.
+  ownerUid: "",
   googleClientId: "PASTE_CLIENT_ID.apps.googleusercontent.com"
 };

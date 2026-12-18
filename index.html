@@ -141,6 +141,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:10px;
 .sdays{display:flex;margin-left:40px;text-align:center;font-size:13px;color:var(--muted)}.sdays span{flex:1}
 .bat{width:62px;height:31px;color:var(--char)}
 .tabs{display:none}
+body.locked .side,body.locked .tabs{display:none!important}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--night);color:#F1DADF;padding:12px 18px;border-radius:6px;max-width:90vw;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 @media(max-width:760px){
 .side{display:none}
@@ -303,13 +304,13 @@ function loadLocal(){S.set={...defSet(),...(LS.get("settings")||{})};S.days={};
 const configured=()=>!!(CFG.firebase&&CFG.firebase.apiKey&&!/PASTE/.test(CFG.firebase.apiKey));
 async function init(){
  theme();render(true);
- if(!configured()){S.mode="local";S.setupMissing=true;S.gstate="none";loadLocal();setSync();render(true);return}
+ if(!configured()){S.setupMissing=true;S.gstate="none";if(!LS.get("owner")){S.mode="signin";render(true);return}S.mode="local";loadLocal();setSync();render(true);return}
  try{const u="https://www.gstatic.com/firebasejs/10.12.2/";
   const[a,b,c]=await Promise.all([import(u+"firebase-app.js"),import(u+"firebase-auth.js"),import(u+"firebase-firestore.js")]);FB={...a,...b,...c};
   const app=FB.initializeApp(CFG.firebase);
   try{fs=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})})}catch(e){fs=FB.getFirestore(app)}
   S.auth=FB.getAuth(app);
-  FB.onAuthStateChanged(S.auth,u=>{if(u){user=u;base="users/"+u.uid;S.mode="db";S.days={};S.masters=[];S.events=[];subscribe();gInit();render(true)}
+  FB.onAuthStateChanged(S.auth,u=>{if(u&&CFG.ownerUid&&u.uid!==CFG.ownerUid){S.intruder=true;FB.signOut(S.auth);return}if(u){S.intruder=false;user=u;base="users/"+u.uid;S.mode="db";S.days={};S.masters=[];S.events=[];subscribe();gInit();render(true)}
    else{user=null;unsubs.forEach(x=>x());unsubs=[];if(S.mode!=="local"){S.mode="signin";render(true)}}})}
  catch(e){console.error(e);S.mode="local";S.gstate="none";loadLocal();setSync();render(true);toast("Couldn’t load Firebase: "+(e.message||e))}}
 async function signIn(){const p=new FB.GoogleAuthProvider();try{await FB.signInWithPopup(S.auth,p)}catch(e){if(/popup/.test(e.code||""))return FB.signInWithRedirect(S.auth,p);toast("Sign-in failed: "+(e.code||e.message))}}
@@ -584,11 +585,16 @@ function vSetup(){const s=S.set;return`<header class="top"><div class="tl"><h1>S
  <p class="small">${esc(gline())} ${gbtn()}</p><p class="small">Events are sorted by words in their titles, such as lecture, exam, due, dentist or meeting.</p></div>
  <div class="panel"><h2>Potions &amp; remedies</h2>${(s.meds||[]).map(m=>`<div class="row" style="flex-wrap:wrap"><span class="grow">${esc(m.name)} <span class="small">${esc(m.dose||"")}</span></span><span style="display:flex;gap:4px">${SLOTS.map(([sl,l])=>`<button class="pill" data-act="medslot" data-id="${m.id}" data-slot="${sl}" aria-pressed="${medSlots(m).includes(sl)}">${l}</button>`).join("")}</span><button class="x" data-act="unmed" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}${R.meds().split('<form')[1]?'<form'+R.meds().split('<form')[1]:""}</div>
  <div class="panel"><h2>Habits</h2>${(s.habits||[]).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><label class="small" style="display:flex;align-items:center;gap:6px">Times a day <input class="fld" type="number" min="1" max="20" style="width:70px;flex:none;min-height:40px" data-htarget="${h.id}" value="${h.target||1}"></label><button class="x" data-act="unhabit" data-id="${h.id}" aria-label="Remove ${esc(h.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}</div>
- <div class="panel"><h2>Account &amp; data</h2>${S.mode==="db"?`<p class="small" style="margin-top:0">Signed in as ${esc(user&&user.email)}. Everything syncs to each device you sign in on.</p><button class="btn s g" data-act="signout">Sign out</button>`:`<p class="small" style="margin-top:0">${S.setupMissing?"Firebase isn’t set up yet (see the README), so changes are saved on this device only.":"Not signed in, so changes are saved on this device only."}</p>${S.setupMissing?"":`<button class="btn s" data-act="signin">Sign in with Google</button>`}`}
+ <div class="panel"><h2>Account &amp; data</h2>${S.mode==="db"?`<p class="small" style="margin-top:0">Signed in as ${esc(user&&user.email)}. Everything syncs to each device you sign in on.${CFG.ownerUid?"":`<br>To lock this planner to your account, put this ID in config.js as <code>ownerUid</code>: <code style="user-select:all">${esc(user&&user.uid)}</code>`}</p><button class="btn s g" data-act="signout">Sign out</button>`:`<p class="small" style="margin-top:0">${S.setupMissing?"Firebase isn’t set up yet (see the README), so changes are saved on this device only.":"Not signed in, so changes are saved on this device only."}</p>${S.setupMissing?"":`<button class="btn s" data-act="signin">Sign in with Google</button>`}`}
  <div class="add"><button class="btn s g" data-act="export">Download my data</button></div>
  <label class="small" for="imp" style="display:block;margin-top:12px">Import data: paste an export from Daily Rituals</label><textarea id="imp" style="min-height:80px"></textarea><button class="btn s g" data-act="import" style="margin-top:6px">Import</button></div></div>`}
 function vMore(){return`<header class="top"><div class="tl"><h1>More</h1></div></header><div class="panel">${[["calendar","Grimoire Calendar"],["study","Study Sanctum"],["journal","Mood Journal & mood roll"],["lists","Manage weekly & weekend lists"],["archive","Archive of Days"],["setup","Setup"]].map(([h,t])=>`<div class="row"><a href="#${h}" class="grow" style="min-height:44px;display:flex;align-items:center">${t}</a></div>`).join("")}</div>${quote(3)}<div style="text-align:center;color:var(--char)">${icon("cat","width:70px;height:82px")}</div>`}
-function vSignin(){return`<div class="panel" style="max-width:520px;margin:8vh auto;text-align:center"><div aria-hidden="true">${icon("rose","width:56px;height:56px")}${icon("candle","width:28px;height:56px")}${icon("candle","width:22px;height:44px")}</div><h1 style="margin:8px 0">Daily Rituals</h1><p class="sub">${esc(qOfDay(0))}</p><p>Sign in with Google so your planner syncs between your laptop and phone.</p><button class="btn" data-act="signin">Sign in with Google</button><p><button class="btn s g" data-act="localmode">Use on this device only</button></p><div style="color:var(--char)">${icon("cat","width:52px;height:62px")}</div></div>`}
+function vSignin(){const fb=configured();return`<div class="panel" style="max-width:560px;margin:7vh auto;text-align:center"><div aria-hidden="true">${icon("candle","width:22px;height:44px")}${icon("rose","width:56px;height:56px")}${icon("candle","width:28px;height:56px")}</div>
+ <h1 style="margin:8px 0;line-height:1.1">${S.intruder?"Nice try, traveller.":"This room is for Sahana’s private shenanigans."}</h1>
+ <p class="sub">${S.intruder?"That key doesn’t fit this lock. The cat has seen your face, and it is not impressed.":"The candles are lit, the cat is on guard, and the door is politely but firmly closed."}</p>
+ <p>Wander back to <a href="https://sahanajaha.github.io/">the rest of the house</a>: the poems, the library and the little games all love visitors.</p>
+ <div style="color:var(--char)">${icon("cat","width:64px;height:76px")}</div>
+ <p style="margin:16px 0 0">${fb?`<button class="btn s g" data-act="signin">Sahana? Sign in</button>`:`<button class="btn s g" data-act="localmode">Sahana? Open on this device</button>`}</p></div>`}
 const VIEWS={today:()=>vPage("today"),rituals:()=>vPage("rituals"),todo:()=>vPage("todo"),extra:()=>vPage("extra"),calendar:vCalendar,lists:vLists,study:vStudy,journal:vJournal,archive:vArchive,setup:vSetup,more:vMore};
 const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"today"};
 function typing(){const a=document.activeElement;return a&&a.closest&&a.closest("#view")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/checkbox|radio|button|submit/.test(a.type))||a.tagName==="SELECT")}
@@ -597,6 +603,7 @@ function render(force){
  $("#candles").textContent=S.set.candles||0;{const sm=$("#sidemood"),a=document.activeElement;if(sm&&!(a&&sm.contains(a)&&a.tagName==="INPUT"))sm.innerHTML=S.mode==="loading"||S.mode==="signin"?"":sideMood()}
  if(S.mode==="loading")return;
  autoRoll();
+ document.body.classList.toggle("locked",S.mode==="signin"||S.mode==="loading");
  if(S.mode==="signin"){$("#view").innerHTML=vSignin();setSync();return}
  if(!force&&typing()){S.dirty=true;return}
  S.dirty=false;const a=document.activeElement,fid=a&&a.id;const v=$("#view");v.innerHTML=VIEWS[route()]();
@@ -667,7 +674,7 @@ const ACT={
  unreward:b=>{S.set.rewards=S.set.rewards.filter(x=>x.id!==b.dataset.id);saveSet()},
  unmed:b=>{S.set.meds=S.set.meds.filter(x=>x.id!==b.dataset.id);saveSet()},
  unhabit:b=>{S.set.habits=S.set.habits.filter(x=>x.id!==b.dataset.id);saveSet()},
- signin:()=>{signIn()},localmode:()=>{S.mode="local";loadLocal();setSync()},
+ signin:()=>{signIn()},localmode:()=>{LS.set("owner",1);S.mode="local";loadLocal();setSync()},
  signout:()=>{FB.signOut(S.auth);gtok=null;LS.del("gconnected");S.gcal=[]},
  gconnect:()=>{S.gmsg="";gRequest("").then(()=>{gKey="";return gsync(true)}).catch(e=>{S.gstate="disconnected";S.gmsg=e.message;render(true)})},
  export:()=>{const data=JSON.stringify({app:"daily-rituals",v:1,settings:S.set,days:S.days,masters:S.masters,events:S.events});
