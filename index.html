@@ -125,6 +125,16 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:10px;
 .die::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb,var(--c) 24%,var(--card))}
 .die[aria-pressed=true]{color:var(--i)}.die[aria-pressed=true]::before{background:var(--c)}
 .rollstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+.sc{position:relative;height:230px;margin:8px 0 4px 40px}
+.sc .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.sc .gl span{position:absolute;left:-42px;top:-9px;font-size:12px;color:var(--muted);width:38px;text-align:right}
+.sc .scols{position:absolute;inset:0;display:flex}
+.sc .col{flex:1;position:relative}
+.sc .wax{position:absolute;left:30%;right:30%;max-width:22px;margin:auto;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#E9DCC5,#F6EEDF 45%,#D9C9AE);border:1px solid #B9A27E}
+.sc .wax.short{background:linear-gradient(90deg,#C9A3B0,#E7C9D2 45%,#B98B9B);border-color:#8E5A6B}
+.sc .fl{position:absolute;left:0;right:0;margin:auto;width:10px;height:15px}
+.sc .hrs{position:absolute;left:-10px;right:-10px;text-align:center;font-size:12px;font-weight:600}
+.sdays{display:flex;margin-left:40px;text-align:center;font-size:13px;color:var(--muted)}.sdays span{flex:1}
 .bat{width:62px;height:31px;color:var(--char)}
 .tabs{display:none}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--night);color:#F1DADF;padding:12px 18px;border-radius:6px;max-width:90vw;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -192,7 +202,7 @@ main{padding-bottom:110px}
 <script src="config.js"></script>
 <script type="module">
 {
-const QUOTES=["Small rituals, kept daily, become a life.","Bloom in the dark, darling.","Even the moon has phases. Rest is part of the spell.","One page, one potion, one step.","Do it by candlelight and stubbornness.","Soft heart, sharp quill.","The candle does not hurry, and still it lights the room.","Make tea. Open the book. Begin.","Little by little, the spell takes hold.","Do not go gentle into that good night. (Dylan Thomas)","Be kind to yourself, then do the reading.","Every sealed day is a page in your grimoire."];
+const QUOTES=["Small rituals, kept daily, become a life.","Bloom in the dark, darling.","Even the moon has phases. Rest is part of the spell.","One page, one potion, one step.","Do it by candlelight and stubbornness.","Soft heart, sharp quill.","The candle does not hurry, and still it lights the room.","Make tea. Open the book. Begin.","Little by little, the spell takes hold.","Do not go gentle into that good night.","Be kind to yourself, then do the reading.","Every sealed day is a page in your grimoire."];
 const MOODS=[["Radiant","#E3A33B"],["Calm","#E7A6B8"],["Content","#8FAE88"],["Anxious","#6B4E8A"],["Weary","#8A7F86"],["Stormy","#B8325A"]];
 const BANDS=[[1,1,"Critical fail","#8E1F3A","#fff"],[2,5,"Rough","#6B4E8A","#fff"],[6,10,"Meh","#6E646A","#fff"],[11,15,"Good","#4F6B4A","#fff"],[16,19,"Great","#B04A6E","#fff"],[20,20,"Natural 20!","#C9A24B","#2A1E24"]];
 const band=n=>BANDS.find(b=>n>=b[0]&&n<=b[1]);
@@ -209,10 +219,10 @@ const W={
  cal:{t:"Grimoire Calendar",c:"lav",wide:1,d:"moon"},main:{t:"Main Quest",c:"sage",d:"spark"},log:{t:"Quest Log",c:"rose",d:"rose"},
  bonus:{t:"Bonus Quests",c:"lav",d:"spark"},masters:{t:"Master Lists",c:"gold",d:"book"},study:{t:"Study Sanctum",c:"night",d:"candle"},
  habits:{t:"Habit Ledger",c:"sage",d:"spark"},meds:{t:"Potions & Remedies",c:"lav",d:"potion"},meals:{t:"Meal Log",c:"rose",d:"rose"},
- water:{t:"Water Vials",c:"sage",d:"water"},mood:{t:"Mood Journal",c:"lav",d:"moon"},dump:{t:"Thought Dump",c:"sage",d:"book"},
+ water:{t:"Water Vials",c:"sage",d:"water"},sleep:{t:"Night Watch",c:"night",d:"moon"},mood:{t:"Mood Journal",c:"lav",d:"moon"},dump:{t:"Thought Dump",c:"sage",d:"book"},
  coin:{t:"Coin Purse",c:"gold",d:"coin"},research:{t:"Research Scrolls",c:"lav",d:"book"},fun:{t:"Fun Things to Do",c:"rose",d:"spark"}};
-const DEF={wide:["cal","main","log","bonus","study","habits","masters","meds","meals","water","mood","dump","coin","research","fun"],
- narrow:["main","log","meds","cal","meals","study","masters","bonus","habits","water","mood","dump","coin","research","fun"]};
+const DEF={wide:["cal","main","log","bonus","study","habits","sleep","masters","meds","meals","water","mood","dump","coin","research","fun"],
+ narrow:["main","log","meds","cal","meals","sleep","study","masters","bonus","habits","water","mood","dump","coin","research","fun"]};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -425,6 +435,19 @@ mood(){const d=day(today()),n=+d.roll||0,b=n?band(n):null,wd=weekDates();
  <div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" title="${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>
  <label class="small" for="f-mnote" style="display:block;margin-top:12px">One line about today</label><input id="f-mnote" class="big" style="font:17px 'EB Garamond',serif" data-f="moodNote" value="${esc(d.moodNote)}" autocomplete="off" placeholder="What made it roll that way?">
  <div class="rollstrip">${wd.map((x,i)=>`<div>${d20(+day(x).roll||0,34)}<br>${DOW[i][0]}</div>`).join("")}</div>`},
+sleep(){const d=day(today()),sl=d.sleep||{},dates=Array.from({length:7},(_,i)=>ymd(addD(new Date(),i-6)));
+ const rel=t=>{const r=(toMin(t)-1200+1440)%1440;return Math.min(960,r)};const dur=x=>x.bed&&x.wake?(toMin(x.wake)-toMin(x.bed)+1440)%1440:null;
+ const nights=dates.map(x=>({date:x,...(day(x).sleep||{})}));const full=nights.filter(n=>dur(n)!=null);
+ const avg=full.length?Math.round(full.reduce((a,n)=>a+dur(n),0)/full.length):null;const fmtH=m=>Math.floor(m/60)+"h "+pad(m%60)+"m";
+ const hr=new Date().getHours();
+ return`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tobed">${icon("moon","width:16px;height:16px")}Going to bed</button><button class="btn g" data-act="awake">I’m awake</button></div>
+ <div class="add" style="margin-top:10px;align-items:center"><span class="small">Last night:</span><label class="small" style="display:flex;align-items:center;gap:6px">slept <input type="time" class="fld" style="flex:none;width:118px" data-sleep="bed" value="${esc(sl.bed||"")}"></label><label class="small" style="display:flex;align-items:center;gap:6px">woke <input type="time" class="fld" style="flex:none;width:118px" data-sleep="wake" value="${esc(sl.wake||"")}"></label></div>
+ ${(day(ymd(addD(new Date(),1))).sleep||{}).bed&&hr>=12?`<p class="small" style="margin:6px 0 0">Bedtime ${esc(day(ymd(addD(new Date(),1))).sleep.bed)} logged for tonight.</p>`:""}
+ <div class="sc" role="img" aria-label="Sleep over the last 7 nights. ${full.length?"Average "+fmtH(avg)+".":"No nights logged yet."}">${["20:00","00:00","04:00","08:00","12:00"].map((t,i)=>`<div class="gl" style="top:${i*25}%"><span>${t}</span></div>`).join("")}
+ <div class="scols">${nights.map(n=>{if(!n.bed||!n.wake)return`<div class="col"></div>`;const a=rel(n.bed),b=rel(n.wake),top=Math.min(a,b),h=Math.max(6,Math.abs(b-a)),m=dur(n);
+  return`<div class="col" title="${esc(fmtD(n.date))}: ${esc(n.bed)} to ${esc(n.wake)}"><svg class="fl" style="top:calc(${top/9.6}% - 15px)" viewBox="0 0 10 15" aria-hidden="true"><path d="M5 0C9 5 9 10 5 12C1 10 1 5 5 0Z" fill="#E3A33B"/><ellipse cx="5" cy="9" rx="1.4" ry="2" fill="#F7D36B"/></svg><div class="wax ${m<420?"short":""}" style="top:${top/9.6}%;height:${h/9.6}%"></div><div class="hrs" style="top:calc(${(top+h)/9.6}% + 3px)">${Math.round(m/6)/10}h</div></div>`}).join("")}</div></div>
+ <div class="sdays">${dates.map(x=>`<span style="${x===today()?"color:var(--acc);font-weight:600":""}">${DOW[(pdate(x).getDay()+6)%7][0]}</span>`).join("")}</div>
+ <div class="between small" style="margin-top:10px"><span>${full.length?"Average "+fmtH(avg)+" over "+full.length+" night"+(full.length>1?"s":""):"Log a few nights to see your pattern."}</span><span>pink candles: under 7h</span></div>`},
 dump(){const d=day(today());return`<label class="small" for="f-dump">Empty your head here. It’s kept with today’s page.</label><textarea id="f-dump" data-f="dump" placeholder="Anything and everything…">${esc(d.dump)}</textarea>`},
 coin(){const d=day(today()),wd=weekDates(),wk=wd.reduce((a,x)=>a+sumSp(x),0),b=+S.set.budget||0;
  return((d.spends||[]).length?d.spends.map(s=>`<div class="row"><span class="grow">${esc(s.name)}</span><span class="pill">${esc(s.cat)}</span><strong>${esc(money(+s.amt))}</strong><button class="x" data-act="unspend" data-id="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></div>`).join(""):`<p class="empty">No spending logged today.</p>`)
@@ -500,7 +523,7 @@ function vArchive(){const past=Object.values(S.days).filter(d=>d.date<today()).s
  ${past.map(d=>{const dn=d.tasks.filter(x=>x.done).length;return`<details><summary><strong>${fmtD(d.date,{weekday:"long",day:"numeric",month:"long"})}</strong><span class="small">${dn} of ${d.tasks.length} quests${d.sealed?" · sealed":""}${d.mood?" · "+(d.roll?"rolled "+d.roll+", ":"")+esc(d.mood):""}${(d.spends||[]).length?" · "+esc(money(sumSp(d.date)))+" spent":""}</span></summary>
  <div class="cols" style="padding:8px 0">${d.main?`<div><strong>Main quest</strong><p style="margin:4px 0">${esc(d.main)}</p></div>`:""}
  <div><strong>Quests</strong>${[...d.tasks,...d.bonus].map(x=>`<div class="${x.done?"done":""}">${esc(x.text)}${x.moved?" (moved)":""}</div>`).join("")||'<div class="empty">None</div>'}</div>
- <div><strong>Body</strong><div>Meals: ${["breakfast","lunch","dinner"].map(m=>d.meals[m]?m+" "+esc(d.meals[m]):"").filter(Boolean).join(", ")||"none logged"}</div><div>Water: ${d.water} · Focus: ${d.focusMin||0} min · Candles: ${d.candles||0}</div><div>Medication taken: ${Object.keys(d.meds||{}).length}</div></div>
+ <div><strong>Body</strong><div>Meals: ${["breakfast","lunch","dinner"].map(m=>d.meals[m]?m+" "+esc(d.meals[m]):"").filter(Boolean).join(", ")||"none logged"}</div><div>Sleep: ${d.sleep&&d.sleep.bed?esc(d.sleep.bed):"?"} to ${d.sleep&&d.sleep.wake?esc(d.sleep.wake):"?"}</div><div>Water: ${d.water} · Focus: ${d.focusMin||0} min · Candles: ${d.candles||0}</div><div>Medication taken: ${Object.keys(d.meds||{}).length}</div></div>
  ${(d.spends||[]).length?`<div><strong>Spending</strong>${d.spends.map(s=>`<div>${esc(s.name)}: ${esc(money(+s.amt))}</div>`).join("")}</div>`:""}
  ${d.dump?`<div><strong>Thought dump</strong><p style="white-space:pre-wrap;margin:4px 0">${esc(d.dump)}</p></div>`:""}</div></details>`}).join("")||`<p class="empty">Days you’ve lived through appear here, sealed or not.</p>`}</div>`}
 function vSetup(){const s=S.set;return`<header class="top"><div class="tl"><h1>Setup</h1>${icon("potion","width:24px;height:34px")}</div></header>
@@ -571,6 +594,8 @@ const ACT={
   if(!nx.length)return toast("A medication needs at least one time of day.");md.slots=SLOTS.map(x=>x[0]).filter(x=>nx.includes(x));S.set.meds=[...S.set.meds];saveSet()},
  ate:b=>{const d=mday(T0());d.meals={...d.meals,[b.dataset.m]:hm(new Date())};saveDay(T0())},
  uneat:b=>{const d=mday(T0());const m={...d.meals};delete m[b.dataset.m];d.meals=m;saveDay(T0())},
+ tobed:()=>{const tgt=new Date().getHours()>=12?ymd(addD(new Date(),1)):T0(),d=mday(tgt);d.sleep={...(d.sleep||{}),bed:hm(new Date())};saveDay(tgt);toast("Sleep well. Press “I’m awake” in the morning.")},
+ awake:()=>{const d=mday(T0());d.sleep={...(d.sleep||{}),wake:hm(new Date())};saveDay(T0());toast("Good morning. Woke at "+d.sleep.wake+".")},
  snack:()=>{const d=mday(T0());d.snacks=[...(d.snacks||[]),hm(new Date())];saveDay(T0())},
  unsnack:b=>{const d=mday(T0());d.snacks=d.snacks.filter((_,i)=>i!==+b.dataset.i);saveDay(T0())},
  water:b=>{const d=mday(T0());const n=+b.dataset.n;d.water=d.water===n?n-1:n;saveDay(T0())},
@@ -630,6 +655,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]
 document.addEventListener("input",e=>{const el=e.target;if(el.dataset&&el.dataset.f){const d=mday(T0());d[el.dataset.f]=el.value;saveDay(T0(),700)}});
 document.addEventListener("change",e=>{const el=e.target;
  if(el.dataset.htarget){const h=(S.set.habits||[]).find(x=>x.id===el.dataset.htarget);if(h){h.target=Math.max(1,Math.min(20,Math.round(+el.value)||1));S.set.habits=[...S.set.habits];saveSet();render(true)}}
+ if(el.dataset.sleep){const d=mday(T0());d.sleep={...(d.sleep||{}),[el.dataset.sleep]:el.value};saveDay(T0());render(true)}
  if(el.dataset.meal){const d=mday(T0());d.meals={...d.meals,[el.dataset.meal]:el.value};saveDay(T0())}
  if(el.dataset.s){const k=el.dataset.s;S.set[k]=el.type==="checkbox"?el.checked:el.type==="number"?Math.max(0,+el.value||0):el.value;saveSet();
   if(k==="gcal"||k==="gcalOther"){gKey="";gsync()}if((k==="focus"||k==="brk")&&!T.running){T.left=(T.phase==="focus"?S.set.focus:S.set.brk)*60;saveT()}render(true)}});
