@@ -20,12 +20,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .shell{display:flex;min-height:100vh}
-.side{width:248px;flex:none;background:#1E151B;color:#E9DDE3;padding:26px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.side{--card:#211923;--ink:#F1E6EC;--muted:#B9A8B3;--line:#3E2F3D;--bg:#141016;--acc:#E07A93;--accInk:#141016;width:248px;flex:none;background:#1E151B;color:#E9DDE3;padding:26px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
 .logo{font-family:'UnifrakturMaguntia',serif;font-size:34px;color:#F1DADF;line-height:1;padding:0 12px}
 .tag{font-size:14px;color:#B7A6AF;padding:4px 12px 16px;font-style:italic}
 .side a{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:5px;color:#E9DDE3;text-decoration:none}
 .side a:hover{background:#2F2229}.side a.on{background:#5A1730;color:#fff}
 .side .q{color:#B7A6AF;font-size:22px;padding:18px 8px}
+#sidemood{margin:14px 4px 0;padding:12px 8px 4px;border-top:1px solid #4A3A42;color:var(--ink)}
+#sidemood .dice{gap:3px}#sidemood .die{min-height:38px;font-size:16px}
+#sidemood .big{font:16px 'EB Garamond',serif;min-height:40px}
 .sidefoot{margin-top:auto;position:relative;border-top:1px solid #4A3A42;padding:14px 12px 0}
 .sidefoot .cat{position:absolute;right:4px;top:-60px;width:56px;height:66px;color:#0C090E}
 .small{font-size:14px;color:var(--muted)}
@@ -180,7 +183,7 @@ main{padding-bottom:110px}
 <a href="#journal" data-nav="journal">Mood Journal</a>
 <a href="#archive" data-nav="archive">Archive of Days</a>
 <a href="#setup" data-nav="setup">Setup</a>
-<div class="q" id="sideq"></div>
+<div id="sidemood" aria-label="Mood roll"></div>
 <div class="sidefoot">
 <svg class="cat" aria-hidden="true"><use href="#cat"/></svg>
 <div class="small">Candles earned</div>
@@ -219,7 +222,7 @@ const W={
  cal:{t:"Grimoire Calendar",c:"lav",wide:1,d:"moon"},main:{t:"Main Quest",c:"sage",d:"spark"},log:{t:"Quest Log",c:"rose",d:"rose"},
  bonus:{t:"Bonus Quests",c:"lav",d:"spark"},masters:{t:"Master Lists",c:"gold",d:"book"},study:{t:"Study Sanctum",c:"night",d:"candle"},
  habits:{t:"Habit Ledger",c:"sage",d:"spark"},meds:{t:"Potions & Remedies",c:"lav",d:"potion"},meals:{t:"Meal Log",c:"rose",d:"rose"},
- water:{t:"Water Vials",c:"sage",d:"water"},sleep:{t:"Night Watch",c:"night",d:"moon"},mood:{t:"Mood Journal",c:"lav",d:"moon"},dump:{t:"Thought Dump",c:"sage",d:"book"},
+ water:{t:"Water Vials",c:"sage",d:"water"},sleep:{t:"Night Watch",c:"night",d:"moon"},dump:{t:"Thought Dump",c:"sage",d:"book"},
  coin:{t:"Coin Purse",c:"gold",d:"coin"},research:{t:"Research Scrolls",c:"lav",d:"book"},fun:{t:"Fun Things to Do",c:"rose",d:"spark"}};
 const DEF={wide:["cal","main","log","bonus","study","habits","sleep","masters","meds","meals","water","mood","dump","coin","research","fun"],
  narrow:["main","log","meds","cal","meals","sleep","study","masters","bonus","habits","water","mood","dump","coin","research","fun"]};
@@ -488,6 +491,12 @@ function week(s,compact){const all=allEvents(),t=today();return`<div class="wk">
  return`<div class="dcol ${d===t?"today":""}"><strong>${DOW[i]} ${addD(s,i).getDate()}${d===t?" · today":""}</strong>${evs.slice(0,compact?4:50).map(chip).join("")}${compact&&evs.length>4?`<span class="small">+${evs.length-4} more</span>`:""}${!evs.length&&!S.narrow?`<span class="small" style="font-style:italic">free</span>`:""}</div>`}).join("")}</div>`}
 
 /* ---------- views ---------- */
+function sideMood(){const d=day(today()),n=+d.roll||0,b=n?band(n):null;
+ return`<div style="font:700 15px 'Cormorant Garamond',serif;letter-spacing:.06em;text-transform:uppercase;color:#B7A6AF">Mood roll</div>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:6px">${d20(n,58)}<div><div style="font:700 19px/1.15 'Cormorant Garamond',serif">${b?esc(b[2]):"How did today roll?"}</div><div class="small">${n?"Tap "+n+" again to clear":"1 = critical fail, 20 = natural 20"}</div></div></div>
+ <div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" title="${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>
+ <label class="sr" for="s-mnote">One line about today</label><input id="s-mnote" class="big" data-f="moodNote" value="${esc(d.moodNote)}" autocomplete="off" placeholder="One line about today">
+ <a href="#journal" class="small" style="display:inline-flex;min-height:36px;align-items:center;padding:0;color:#E7A6B8">Past rolls &amp; journal</a>`}
 function card(id){const w=W[id];return`<section class="card t-${w.c} ${w.wide?"wide":""}" data-w="${id}" ${S.arr?'draggable="true"':""}><h2 class="hd"><span>${w.t}</span>${icon(w.d,"").replace("<svg",'<svg class="deco"')}${S.arr?`<span class="arrbtns"><button data-act="wup" data-id="${id}" aria-label="Move ${w.t} up">↑</button><button data-act="wdown" data-id="${id}" aria-label="Move ${w.t} down">↓</button><button data-act="whide" data-id="${id}" aria-label="Hide ${w.t}">Hide</button></span>`:""}</h2><div class="bd">${R[id]()}</div></section>`}
 const quote=n=>`<div class="q">${icon("spark")}${esc(qOfDay(n))}${icon("spark")}</div>`;
 function vToday(){const d=day(today()),now=new Date();const hid=hidden(),o=order().filter(k=>!hid.includes(k));let i=0;
@@ -558,7 +567,7 @@ const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"today"};
 function typing(){const a=document.activeElement;return a&&a.closest&&a.closest("#view")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/checkbox|radio|button|submit/.test(a.type))||a.tagName==="SELECT")}
 function render(force){
  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===route()));
- $("#candles").textContent=S.set.candles||0;$("#sideq").textContent=qOfDay(5);
+ $("#candles").textContent=S.set.candles||0;{const sm=$("#sidemood"),a=document.activeElement;if(sm&&!(a&&sm.contains(a)&&a.tagName==="INPUT"))sm.innerHTML=S.mode==="loading"||S.mode==="signin"?"":sideMood()}
  if(S.mode==="loading")return;
  autoRoll();
  if(S.mode==="signin"){$("#view").innerHTML=vSignin();setSync();return}
