@@ -213,7 +213,7 @@ const TYPES={class:"Class",meeting:"Meeting",appointment:"Appointment",deadline:
 const SYNC=["class","meeting","appointment","deadline","exam"];
 const CATS=["food","travel","study","fun","health","other"];
 const SLOTS=[["morning","Morning","until 12:00"],["afternoon","Afternoon","12:00 – 17:00"],["night","Night","after 17:00"]];
-const SLOT_START={morning:0,afternoon:720,night:1020},SLOT_END={morning:720,afternoon:1020,night:1440};
+const SLOT_START={morning:0,afternoon:720,night:1020},SLOT_END={morning:720,afternoon:1020,night:1680};
 const GCAL="Google Calendar";
 const W={
  cal:{t:"Grimoire Calendar",c:"lav",wide:1,d:"moon"},main:{t:"Main Quest",c:"sage",d:"spark"},log:{t:"Quest Log",c:"rose",d:"rose"},
@@ -233,7 +233,7 @@ const pdate=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const wkStart=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
 const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
-const today=()=>ymd(new Date());
+let today=()=>ymd(new Date());const calToday=()=>ymd(new Date());
 const toMin=t=>{if(!t)return null;const[a,b]=t.split(":").map(Number);return a*60+b};
 const fmtD=(s,o)=>pdate(s).toLocaleDateString(undefined,o||{weekday:"short",day:"numeric",month:"short"});
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -259,6 +259,16 @@ function saveSoon(p,get,ms=250){pending.add(p);clearTimeout(timers[p]);setSync("
  timers[p]=setTimeout(async()=>{try{await put(p,get());setSync("ok")}catch(e){console.error(e);setSync("err")}finally{pending.delete(p)}},ms)}
 const day=d=>S.days[d]||blankDay(d);
 const mday=d=>S.days[d]||(S.days[d]=blankDay(d));
+/* the planner day: ends 1 hour after "Going to bed", or at 4 am if bedtime isn't logged */
+const nextD=d=>ymd(addD(pdate(d),1));
+function activeDay(){const now=new Date(),cal=ymd(now);let a=now.getHours()<4?ymd(addD(now,-1)):cal;
+ const lim=nextD(cal);for(let i=0;i<2;i++){const c=day(a).closedAt;if(c&&Date.now()>=c+3600000&&a<lim)a=nextD(a);else break}return a}
+today=activeDay;
+const nowMin=()=>Math.round((Date.now()-pdate(today()).getTime())/60000);
+function sealDay(a){const d=mday(a),nx=nextD(a),n=mday(nx);let moved=false;
+ d.tasks.forEach(t=>{if(!t.done&&!t.moved){const id=t.id+"c";if(!n.tasks.some(x=>x.id===id))n.tasks.push({...t,id,carried:true});t.moved=true;moved=true}});
+ d.sealed=true;saveDay(a);if(moved)saveDay(nx)}
+function autoRoll(){if(S.mode!=="db"&&S.mode!=="local")return;const p=ymd(addD(pdate(today()),-1)),d=S.days[p];if(d&&d.closedAt&&!d.sealed&&!pending.has("day-"+p))sealDay(p)}
 const saveDay=(d,ms)=>saveSoon("day-"+d,()=>S.days[d],ms);
 const saveSet=ms=>saveSoon("settings",()=>S.set,ms);
 const strip=o=>{const{id,...r}=o;return r};
@@ -312,7 +322,7 @@ function period(m){if(m.kind==="oneoff")return"Ongoing";const s=pdate(m.start);
  return m.kind==="weekend"?"Weekend of "+fmtD(m.start,{day:"numeric",month:"short"})+" – "+addD(s,1).toLocaleDateString(undefined,{day:"numeric",month:"short"}):"Week of "+fmtD(m.start,{day:"numeric",month:"short"})}
 const money=n=>S.set.currency+(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 const sumSp=d=>(day(d).spends||[]).reduce((a,s)=>a+(+s.amt||0),0);
-const weekDates=(d=new Date())=>{const s=wkStart(d);return[0,1,2,3,4,5,6].map(i=>ymd(addD(s,i)))};
+const weekDates=(d=pdate(today()))=>{const s=wkStart(d);return[0,1,2,3,4,5,6].map(i=>ymd(addD(s,i)))};
 const hval=(date,h)=>{const v=day(date).habits[h.id];return v===true?(h.target||1):(+v||0)};
 function streak(hid){const h=(S.set.habits||[]).find(x=>x.id===hid)||{id:hid};const full=d=>hval(ymd(d),h)>=(h.target||1);let n=0,d=new Date();if(!full(d))d=addD(d,-1);while(full(d)){n++;d=addD(d,-1)}return n}
 const medSlots=m=>m.slots&&m.slots.length?m.slots:[m.time?(toMin(m.time)<720?"morning":toMin(m.time)<1020?"afternoon":"night"):"morning"];
@@ -415,7 +425,7 @@ habits(){const hs=S.set.habits||[],wd=weekDates(),t=today();
  ${hs.map(h=>{const tg=h.target||1;return`<span class="nm">${esc(h.name)}${tg>1?` <span class="small">×${tg}</span>`:""}${streak(h.id)>1?` <span class="small">· ${streak(h.id)}d</span>`:""}</span>${wd.map((d,i)=>{const v=hval(d,h);
   return`<button class="hc" data-act="habit" data-h="${h.id}" data-d="${d}" aria-pressed="${v>=tg}" style="--f:${Math.min(100,v/tg*100)}%" aria-label="${esc(h.name)}, ${DOW[i]}: ${tg>1?v+" of "+tg:v?"done":"not done"}" ${d>t?"disabled":""}>${tg>1&&v<tg?`<span>${v||""}</span>`:""}</button>`}).join("")}`}).join("")}</div>${hs.some(h=>(h.target||1)>1)?`<p class="small" style="margin:8px 0 0">Tap a circle to add one. Tap a full circle to reset it.</p>`:""}`:`<p class="empty">Add a habit you want to keep. For something like 3 meals, set it to 3 times a day.</p>`)
  +`<form class="add" data-form="habit"><input id="add-habit" name="t" placeholder="New habit" aria-label="New habit" autocomplete="off" required><label class="small" style="display:flex;align-items:center;gap:6px">Times a day <input class="fld" name="target" type="number" min="1" max="20" value="1" style="width:70px;flex:none"></label><button class="btn">Add</button></form>`},
-meds(){const d=day(today()),now=toMin(hm(new Date())),ms=S.set.meds||[];
+meds(){const d=day(today()),now=nowMin(),ms=S.set.meds||[];
  const pill=(bg,txt,extra)=>`<span class="pill" style="background:${bg};color:var(--ink);${extra||""}">${txt}</span>`;
  return(ms.length?SLOTS.map(([sl,label,win])=>{const list=ms.filter(m=>medSlots(m).includes(sl)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));if(!list.length)return"";
   const n=list.filter(m=>taken(d,m,sl)).length;
@@ -425,7 +435,7 @@ meds(){const d=day(today()),now=toMin(hm(new Date())),ms=S.set.meds||[];
  :`<p class="empty">Add each medication and whether it’s taken in the morning, afternoon or at night.</p>`)
  +`<form class="add" data-form="med"><input name="name" placeholder="Medication" aria-label="Medication name" required autocomplete="off"><input name="dose" placeholder="Dose (optional)" aria-label="Dose" autocomplete="off"><fieldset class="slots"><legend class="sr">When to take it</legend>${SLOTS.map(([sl,l])=>`<label class="chk"><input type="checkbox" name="slot" value="${sl}" ${sl==="morning"?"checked":""}>${l}</label>`).join("")}</fieldset><button class="btn">Add</button></form>`},
 meals(){const d=day(today());const last=[...Object.values(d.meals||{}),...(d.snacks||[])].filter(Boolean).sort().pop();
- const since=last?Math.max(0,toMin(hm(new Date()))-toMin(last)):null;
+ const since=last?Math.max(0,nowMin()-toMin(last)):null;
  return["breakfast","lunch","dinner"].map(m=>`<div class="row"><span class="grow" style="text-transform:capitalize">${m}</span>${d.meals[m]?`<input type="time" value="${esc(d.meals[m])}" data-meal="${m}" aria-label="${m} time" class="fld" style="flex:0 0 120px"><button class="x" data-act="uneat" data-m="${m}" aria-label="Clear ${m}">×</button>`:`<button class="btn s g" data-act="ate" data-m="${m}">I ate now</button>`}</div>`).join("")
  +`<div class="row"><span class="grow">Snacks ${(d.snacks||[]).map((t,i)=>`<span class="pill">${esc(t)} <button class="x" style="min-width:24px;min-height:24px" data-act="unsnack" data-i="${i}" aria-label="Remove snack at ${esc(t)}">×</button></span>`).join(" ")}</span><button class="btn s g" data-act="snack">+ Snack now</button></div>
  <p class="small" style="margin:8px 0 0">${since==null?"Nothing logged yet today.":since<60?"Last ate "+since+" min ago.":"Last ate "+Math.floor(since/60)+"h "+since%60+"m ago."}</p>`},
@@ -435,14 +445,13 @@ mood(){const d=day(today()),n=+d.roll||0,b=n?band(n):null,wd=weekDates();
  <div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" title="${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>
  <label class="small" for="f-mnote" style="display:block;margin-top:12px">One line about today</label><input id="f-mnote" class="big" style="font:17px 'EB Garamond',serif" data-f="moodNote" value="${esc(d.moodNote)}" autocomplete="off" placeholder="What made it roll that way?">
  <div class="rollstrip">${wd.map((x,i)=>`<div>${d20(+day(x).roll||0,34)}<br>${DOW[i][0]}</div>`).join("")}</div>`},
-sleep(){const d=day(today()),sl=d.sleep||{},dates=Array.from({length:7},(_,i)=>ymd(addD(new Date(),i-6)));
+sleep(){const d=day(today()),sl=d.sleep||{},dates=Array.from({length:7},(_,i)=>ymd(addD(pdate(today()),i-6)));
  const rel=t=>{const r=(toMin(t)-1200+1440)%1440;return Math.min(960,r)};const dur=x=>x.bed&&x.wake?(toMin(x.wake)-toMin(x.bed)+1440)%1440:null;
  const nights=dates.map(x=>({date:x,...(day(x).sleep||{})}));const full=nights.filter(n=>dur(n)!=null);
  const avg=full.length?Math.round(full.reduce((a,n)=>a+dur(n),0)/full.length):null;const fmtH=m=>Math.floor(m/60)+"h "+pad(m%60)+"m";
  const hr=new Date().getHours();
  return`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="tobed">${icon("moon","width:16px;height:16px")}Going to bed</button><button class="btn g" data-act="awake">I’m awake</button></div>
  <div class="add" style="margin-top:10px;align-items:center"><span class="small">Last night:</span><label class="small" style="display:flex;align-items:center;gap:6px">slept <input type="time" class="fld" style="flex:none;width:118px" data-sleep="bed" value="${esc(sl.bed||"")}"></label><label class="small" style="display:flex;align-items:center;gap:6px">woke <input type="time" class="fld" style="flex:none;width:118px" data-sleep="wake" value="${esc(sl.wake||"")}"></label></div>
- ${(day(ymd(addD(new Date(),1))).sleep||{}).bed&&hr>=12?`<p class="small" style="margin:6px 0 0">Bedtime ${esc(day(ymd(addD(new Date(),1))).sleep.bed)} logged for tonight.</p>`:""}
  <div class="sc" role="img" aria-label="Sleep over the last 7 nights. ${full.length?"Average "+fmtH(avg)+".":"No nights logged yet."}">${["20:00","00:00","04:00","08:00","12:00"].map((t,i)=>`<div class="gl" style="top:${i*25}%"><span>${t}</span></div>`).join("")}
  <div class="scols">${nights.map(n=>{if(!n.bed||!n.wake)return`<div class="col"></div>`;const a=rel(n.bed),b=rel(n.wake),top=Math.min(a,b),h=Math.max(6,Math.abs(b-a)),m=dur(n);
   return`<div class="col" title="${esc(fmtD(n.date))}: ${esc(n.bed)} to ${esc(n.wake)}"><svg class="fl" style="top:calc(${top/9.6}% - 15px)" viewBox="0 0 10 15" aria-hidden="true"><path d="M5 0C9 5 9 10 5 12C1 10 1 5 5 0Z" fill="#E3A33B"/><ellipse cx="5" cy="9" rx="1.4" ry="2" fill="#F7D36B"/></svg><div class="wax ${m<420?"short":""}" style="top:${top/9.6}%;height:${h/9.6}%"></div><div class="hrs" style="top:calc(${(top+h)/9.6}% + 3px)">${Math.round(m/6)/10}h</div></div>`}).join("")}</div></div>
@@ -465,7 +474,7 @@ fun(){const lists=funLists(),l=lists.find(x=>x.id===S.ftab)||lists[0],items=[...
  ${items.map(i=>`<div class="row"><input type="checkbox" id="fi-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="fi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label><button class="x" data-act="fdel" data-l="${l.id}" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")||`<p class="empty">Nothing here yet.</p>`}
  <form class="add" data-form="funitem" data-l="${l.id}"><input id="add-fun-${l.id}" name="t" placeholder="Add to ${esc(l.name.toLowerCase())}" aria-label="Add to ${esc(l.name)}" required autocomplete="off"><button class="btn">Add</button></form>
  ${S.fdelAsk===l.id?`<div class="banner" style="margin:10px 0 0">Delete “${esc(l.name)}” and its ${l.items.length} item(s)?<button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:`<details style="border:0;padding-bottom:0"><summary class="small">Make a new list${l.id==="movies"||l.id==="books"?"":" or delete this one"}</summary><form class="add" data-form="funlist"><input name="name" placeholder="e.g. Places to visit, games to play" aria-label="New list name" required autocomplete="off"><button class="btn g">Create list</button></form>${l.id==="movies"||l.id==="books"?"":`<button class="btn s g" data-act="flistask" data-id="${l.id}" style="margin-top:8px">Delete “${esc(l.name)}”</button>`}</details>`}`},
-cal(){return`${legend()}${week(wkStart(new Date()),true)}<p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`}
+cal(){return`${legend()}${week(wkStart(pdate(today())),true)}<p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`}
 };
 function funLists(){if(!S.set.fun||!Array.isArray(S.set.fun.lists))S.set.fun=defSet().fun;return S.set.fun.lists}
 const saveFun=()=>{S.set.fun={lists:[...funLists()]};saveSet()};
@@ -482,10 +491,11 @@ function week(s,compact){const all=allEvents(),t=today();return`<div class="wk">
 function card(id){const w=W[id];return`<section class="card t-${w.c} ${w.wide?"wide":""}" data-w="${id}" ${S.arr?'draggable="true"':""}><h2 class="hd"><span>${w.t}</span>${icon(w.d,"").replace("<svg",'<svg class="deco"')}${S.arr?`<span class="arrbtns"><button data-act="wup" data-id="${id}" aria-label="Move ${w.t} up">↑</button><button data-act="wdown" data-id="${id}" aria-label="Move ${w.t} down">↓</button><button data-act="whide" data-id="${id}" aria-label="Hide ${w.t}">Hide</button></span>`:""}</h2><div class="bd">${R[id]()}</div></section>`}
 const quote=n=>`<div class="q">${icon("spark")}${esc(qOfDay(n))}${icon("spark")}</div>`;
 function vToday(){const d=day(today()),now=new Date();const hid=hidden(),o=order().filter(k=>!hid.includes(k));let i=0;
- return`<header class="top"><div class="tl"><div aria-hidden="true" style="display:flex;align-items:flex-end">${icon("rose","width:40px;height:40px")}${icon("candle","width:22px;height:46px")}${icon("candle","width:17px;height:36px")}</div><div><h1>Today’s Quest</h1><div class="sub">${now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${moon(now)}</div></div>${icon("bat","").replace("<svg",'<svg class="bat"')}</div>
+ return`<header class="top"><div class="tl"><div aria-hidden="true" style="display:flex;align-items:flex-end">${icon("rose","width:40px;height:40px")}${icon("candle","width:22px;height:46px")}${icon("candle","width:17px;height:36px")}</div><div><h1>Today’s Quest</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${moon(now)}</div></div>${icon("bat","").replace("<svg",'<svg class="bat"')}</div>
  <div class="tools"><div style="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Weather">${WEATHER.map(w=>`<button class="pill" data-act="weather" data-wx="${w}" aria-pressed="${d.weather===w}">${w}</button>`).join("")}</div>
  <button class="btn g" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button><button class="btn" data-act="theme">${icon("moon","width:16px;height:16px")}${isDark()?"Day mode":"Night mode"}</button></div></header>
  ${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}
+ ${d.closedAt&&Date.now()<d.closedAt+3600000?`<div class="banner">${icon("moon","width:22px;height:22px")}<span class="grow">Good night. Bedtime logged at ${hm(new Date(d.closedAt))}. This page turns over to tomorrow at ${hm(new Date(d.closedAt+3600000))}, and everything is already saved.</span><button class="btn s g" data-act="unbed">Not going to bed yet</button></div>`:""}
  ${quote(0)}<div class="grid ${S.arr?"arr":""}">${o.map(k=>{i++;return card(k)+(i===4?quote(1):i===9?quote(2):"")}).join("")}</div>`}
 function vCalendar(){const a=S.anchor,all=allEvents();let body,title;
  if(S.calView==="week"){const s=wkStart(a);title=s.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+addD(s,6).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});body=week(s,false)}
@@ -550,6 +560,7 @@ function render(force){
  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===route()));
  $("#candles").textContent=S.set.candles||0;$("#sideq").textContent=qOfDay(5);
  if(S.mode==="loading")return;
+ autoRoll();
  if(S.mode==="signin"){$("#view").innerHTML=vSignin();setSync();return}
  if(!force&&typing()){S.dirty=true;return}
  S.dirty=false;const a=document.activeElement,fid=a&&a.id;const v=$("#view");v.innerHTML=VIEWS[route()]();
@@ -565,7 +576,7 @@ const ACT={
  tick:b=>tickTask(b.dataset.k,b.dataset.id),
  untask:b=>{const d=mday(T0());d[b.dataset.k]=d[b.dataset.k].filter(t=>t.id!==b.dataset.id);saveDay(T0())},
  sealask:()=>S.sealAsk=true,sealno:()=>S.sealAsk=false,
- seal:()=>{const d=mday(T0()),tm=ymd(addD(new Date(),1)),n=mday(tm);d.tasks.forEach(t=>{if(!t.done&&!t.moved){n.tasks.push({...t,id:nid(),carried:true});t.moved=true}});d.sealed=true;S.sealAsk=false;saveDay(T0());saveDay(tm);toast("Day sealed and archived. Unfinished quests wait for you tomorrow.")},
+ seal:()=>{sealDay(T0());S.sealAsk=false;toast("Day sealed and archived. Unfinished quests wait for you tomorrow.")},
  unseal:()=>{mday(T0()).sealed=false;saveDay(T0())},
  weather:b=>{const d=mday(T0());d.weather=d.weather===b.dataset.wx?"":b.dataset.wx;saveDay(T0())},
  roll:b=>{const d=mday(T0()),n=+b.dataset.n;d.roll=d.roll===n?0:n;d.mood=d.roll?band(d.roll)[2]:"";saveDay(T0())},
@@ -594,7 +605,8 @@ const ACT={
   if(!nx.length)return toast("A medication needs at least one time of day.");md.slots=SLOTS.map(x=>x[0]).filter(x=>nx.includes(x));S.set.meds=[...S.set.meds];saveSet()},
  ate:b=>{const d=mday(T0());d.meals={...d.meals,[b.dataset.m]:hm(new Date())};saveDay(T0())},
  uneat:b=>{const d=mday(T0());const m={...d.meals};delete m[b.dataset.m];d.meals=m;saveDay(T0())},
- tobed:()=>{const tgt=new Date().getHours()>=12?ymd(addD(new Date(),1)):T0(),d=mday(tgt);d.sleep={...(d.sleep||{}),bed:hm(new Date())};saveDay(tgt);toast("Sleep well. Press “I’m awake” in the morning.")},
+ tobed:()=>{const a=T0(),nx=nextD(a),n=mday(nx),d=mday(a);n.sleep={...(n.sleep||{}),bed:hm(new Date())};d.closedAt=Date.now();saveDay(nx);saveDay(a);toast("Sleep well. Today’s page turns over in an hour, and everything is saved.")},
+ unbed:()=>{const a=T0(),d=mday(a),n=mday(nextD(a));delete d.closedAt;d.closedAt=null;if(n.sleep){n.sleep={...n.sleep};delete n.sleep.bed}saveDay(a);saveDay(nextD(a))},
  awake:()=>{const d=mday(T0());d.sleep={...(d.sleep||{}),wake:hm(new Date())};saveDay(T0());toast("Good morning. Woke at "+d.sleep.wake+".")},
  snack:()=>{const d=mday(T0());d.snacks=[...(d.snacks||[]),hm(new Date())];saveDay(T0())},
  unsnack:b=>{const d=mday(T0());d.snacks=d.snacks.filter((_,i)=>i!==+b.dataset.i);saveDay(T0())},
