@@ -543,7 +543,7 @@ function vPage(p){const P=PAGES[p],d=day(today()),now=new Date();const hid=hidde
  <button class="btn g" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button><button class="btn" data-act="theme">${icon("moon","width:16px;height:16px")}${isDark()?"Day mode":"Night mode"}</button></div></header>
  ${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout for this page is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}
  ${(p==="today"||p==="rituals")&&d.closedAt&&Date.now()<d.closedAt+3600000?`<div class="banner">${icon("moon","width:22px;height:22px")}<span class="grow">Good night. Bedtime logged at ${hm(new Date(d.closedAt))}. This page turns over to tomorrow at ${hm(new Date(d.closedAt+3600000))}, and everything is already saved.</span><button class="btn s g" data-act="unbed">Not going to bed yet</button></div>`:""}
- ${quote(0)}<div class="grid ${S.arr?"arr":""}">${o.map(k=>{i++;return card(k)+(i===4?quote(1):i===9?quote(2):"")}).join("")}</div>`}
+ ${moveBanner()}${quote(0)}<div class="grid ${S.arr?"arr":""}">${o.map(k=>{i++;return card(k)+(i===4?quote(1):i===9?quote(2):"")}).join("")}</div>`}
 function vCalendar(){const a=S.anchor,all=allEvents();let body,title;
  if(S.calView==="week"){const s=wkStart(a);title=s.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+addD(s,6).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});body=week(s,false)}
  else{const m1=new Date(a.getFullYear(),a.getMonth(),1),s=wkStart(m1),t=today();title=m1.toLocaleDateString(undefined,{month:"long",year:"numeric"});
@@ -601,12 +601,36 @@ function vSetup(){const s=S.set;return`<header class="top"><div class="tl"><h1>S
  <div class="add"><button class="btn s g" data-act="export">Download my data</button></div>
  <label class="small" for="imp" style="display:block;margin-top:12px">Import data: paste an export from Daily Rituals</label><textarea id="imp" style="min-height:80px"></textarea><button class="btn s g" data-act="import" style="margin-top:6px">Import</button></div></div>`}
 function vMore(){return`<header class="top"><div class="tl"><h1>More</h1></div></header><div class="panel">${[["calendar","Grimoire Calendar"],["study","Study Sanctum"],["journal","Mood Journal & mood roll"],["lists","Manage weekly & weekend lists"],["archive","Archive of Days"],["setup","Setup"]].map(([h,t])=>`<div class="row"><a href="#${h}" class="grow" style="min-height:44px;display:flex;align-items:center">${t}</a></div>`).join("")}</div>${quote(3)}<div style="text-align:center;color:var(--char)">${icon("cat","width:70px;height:82px")}</div>`}
+/* ---------- bring entries saved on this device (before sign-in) into the synced planner ---------- */
+const byId=(a,b)=>{const o=[...(a||[])];(b||[]).forEach(x=>{if(x&&!o.some(y=>y&&y.id===x.id))o.push(x)});return o};
+const isDef=(v,k)=>JSON.stringify(v)===JSON.stringify(k);
+function localCount(){return LS.keys("day-").length}
+function mergeLocal(){const D=defSet(),ls=LS.get("settings");let n=0;
+ if(ls){const c=S.set;for(const k in ls){const v=ls[k];
+  if(k==="fun"){const L=(c.fun&&c.fun.lists)||[];(v&&v.lists||[]).forEach(l=>{const m=L.find(x=>x.id===l.id);if(m)m.items=byId(m.items,l.items);else L.push(l)});c.fun={lists:L}}
+  else if(k==="candles")c.candles=Math.max(+c.candles||0,+v||0);
+  else if(Array.isArray(v))c[k]=byId(c[k],v);
+  else if(c[k]===undefined||isDef(c[k],D[k]))c[k]=v}
+  S.set={...c};saveSet()}
+ LS.keys("day-").forEach(key=>{const l=LS.get(key);if(!l||!l.date)return;const c=S.days[l.date];n++;
+  if(!c){S.days[l.date]={...blankDay(l.date),...l};saveDay(l.date);return}
+  const m={...c};for(const k in l){const a=c[k],b=l[k];
+   if(Array.isArray(b))m[k]=b.length&&typeof b[0]!=="object"?(a&&a.length?a:b):byId(a,b);
+   else if(b&&typeof b==="object")m[k]={...b,...(a||{})};
+   else if(a===undefined||a===""||a===0||a===false||a===null)m[k]=b}
+  S.days[l.date]=m;saveDay(l.date)});
+ LS.keys("lists/masters/").forEach(key=>{const l={...LS.get(key),id:key.split("/").pop()},c=S.masters.find(x=>x.id===l.id);
+  if(c){c.items=byId(c.items,l.items);saveM(c)}else{S.masters.push(l);saveM(l)}});
+ LS.keys("lists/events/").forEach(key=>{const l={...LS.get(key),id:key.split("/").pop()};if(!S.events.some(x=>x.id===l.id)){S.events.push(l);saveE(l)}});
+ return n}
+function moveBanner(){if(S.mode!=="db"||!user||S.moveHide||LS.get("moved:"+user.uid))return"";const n=localCount();if(!n&&!LS.get("settings"))return"";
+ return`<div class="banner">${icon("book","width:22px;height:22px")}<span class="grow">This device still has ${n} day${n===1?"":"s"} you logged before signing in (plus your habits, lists and settings). Bring them into your synced planner so they show on every device?</span><button class="btn s" data-act="movelocal">Bring them over</button><button class="btn s g" data-act="movelater">Not now</button></div>`}
 function vSignin(){const fb=configured();return`<div class="panel" style="max-width:560px;margin:7vh auto;text-align:center"><div aria-hidden="true">${icon("candle","width:22px;height:44px")}${icon("rose","width:56px;height:56px")}${icon("candle","width:28px;height:56px")}</div>
  <h1 style="margin:8px 0;line-height:1.1">${S.intruder?"Nice try, traveller.":"This room is for Sahana’s private shenanigans."}</h1>
  <p class="sub">${S.intruder?"That key doesn’t fit this lock. The cat has seen your face, and it is not impressed.":"The candles are lit, the cat is on guard, and the door is politely but firmly closed."}</p>
  <p>Wander back to <a href="https://sahanajaha.github.io/">the rest of the house</a>: the poems, the library and the little games all love visitors.</p>
  <div style="color:var(--char)">${icon("cat","width:64px;height:76px")}</div>
- <p style="margin:16px 0 0">${fb?`<button class="btn s g" data-act="signin">Sahana? Sign in</button>`:`<button class="btn s g" data-act="localmode">Sahana? Open on this device</button>`}</p></div>`}
+ <p style="margin:16px 0 0">${fb?`<button class="btn s g" data-act="signin">Sahana? Sign in</button>${LS.get("owner")?` <button class="btn s g" data-act="localmode">Open this device’s copy</button>`:""}`:`<button class="btn s g" data-act="localmode">Sahana? Open on this device</button>`}</p></div>`}
 const VIEWS={today:()=>vPage("today"),rituals:()=>vPage("rituals"),todo:()=>vPage("todo"),extra:()=>vPage("extra"),calendar:vCalendar,lists:vLists,study:vStudy,journal:vJournal,archive:vArchive,setup:vSetup,more:vMore};
 const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"today"};
 function typing(){const a=document.activeElement;return a&&a.closest&&a.closest("#view")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/checkbox|radio|button|submit/.test(a.type))||a.tagName==="SELECT")}
@@ -633,6 +657,7 @@ const ACT={
  filenote:()=>fileNote(),
  noteask:b=>{S.noteAsk=b.dataset.id;S.noteDay=b.dataset.d},noteno:()=>{S.noteAsk=null},
  unnote:b=>{const dt=b.dataset.d,d=mday(dt);d.notes=(d.notes||[]).filter(x=>x.id!==b.dataset.id);S.noteAsk=null;S.noteDay=dt;saveDay(dt);toast("Thought deleted.")},
+ movelocal:()=>{const n=mergeLocal();LS.set("moved:"+user.uid,1);toast("Brought over "+n+" day"+(n===1?"":"s")+". They’ll sync to your other devices too.")},movelater:()=>{S.moveHide=true},
  untask:b=>{const d=mday(T0());d[b.dataset.k]=d[b.dataset.k].filter(t=>t.id!==b.dataset.id);saveDay(T0())},
  sealask:()=>S.sealAsk=true,sealno:()=>S.sealAsk=false,
  seal:()=>{sealDay(T0());S.sealAsk=false;toast("Day sealed and archived. Unfinished quests wait for you tomorrow.")},
