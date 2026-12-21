@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rituals">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Pinyon+Script&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -151,6 +152,9 @@ body.locked .side,body.locked .tabs{display:none!important}
 main{padding-bottom:110px}
 .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;background:#0C090E;border-top:1px solid #3E2F3D;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;color:#B9A8B3;text-decoration:none;font-size:14px}
+.qk .qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qk .big2{min-height:56px;font-size:18px;flex:1 1 140px}
+.qk .qlbl{flex:0 0 100%;font-weight:600;margin-top:6px}.qk .qlbl:first-child{margin-top:0}
+.qhint{font-size:12px;color:var(--muted)}
 .tabs a.on{color:#F1DADF;box-shadow:inset 0 3px 0 #E07A93}
 .wk{grid-template-columns:minmax(0,1fr)}
 .dcol{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;border-bottom:1px dashed var(--line);border-radius:0}
@@ -201,6 +205,7 @@ main{padding-bottom:110px}
 <main id="view" aria-live="polite"><p class="empty">Lighting the candles…</p></main>
 </div>
 <nav class="tabs" aria-label="Sections">
+<a href="#quick" data-nav="quick">Log</a>
 <a href="#today" data-nav="today">Today</a>
 <a href="#rituals" data-nav="rituals">Rituals</a>
 <a href="#todo" data-nav="todo">To-Do</a>
@@ -597,10 +602,11 @@ function vSetup(){const s=S.set;return`<header class="top"><div class="tl"><h1>S
  <div class="panel"><h2>Habits</h2>${(s.habits||[]).map(h=>`<div class="row"><span class="grow">${esc(h.name)}</span><label class="small" style="display:flex;align-items:center;gap:6px">Times a day <input class="fld" type="number" min="1" max="20" style="width:70px;flex:none;min-height:40px" data-htarget="${h.id}" value="${h.target||1}"></label><button class="x" data-act="unhabit" data-id="${h.id}" aria-label="Remove ${esc(h.name)}">×</button></div>`).join("")||'<p class="empty">None yet.</p>'}</div>
  ${(()=>{const ds=Object.values(S.days).filter(d=>(d.notes||[]).length).sort((a,b)=>b.date.localeCompare(a.date));
  return`<div class="panel"><h2>Filed thoughts</h2><p class="small" style="margin-top:0">Thoughts can only be deleted here, and each one asks once more first.</p>${ds.map(d=>`<details ${S.noteDay===d.date?"open":""}><summary><strong>${fmtD(d.date)}</strong><span class="small">${d.notes.length} thought${d.notes.length>1?"s":""}</span></summary><div class="diary">${d.notes.map(x=>`<div class="entry" style="flex-wrap:wrap"><time>${esc(x.at)}</time><p style="min-width:55%">${esc(x.text)}</p>${S.noteAsk===x.id?`<span style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto"><span class="small" style="align-self:center">Delete this thought?</span><button class="btn s" data-act="unnote" data-d="${d.date}" data-id="${x.id}">Delete for good</button><button class="btn s g" data-act="noteno">Keep it</button></span>`:`<button class="btn s g" data-act="noteask" data-d="${d.date}" data-id="${x.id}" aria-label="Delete the thought from ${esc(fmtD(d.date))} at ${esc(x.at)}">Delete</button>`}</div>`).join("")}</div></details>`).join("")||'<p class="empty">No filed thoughts yet.</p>'}</div>`})()}
+ ${qSetup()}
  <div class="panel"><h2>Account &amp; data</h2>${S.mode==="db"?`<p class="small" style="margin-top:0">Signed in as ${esc(user&&user.email)}. Everything syncs to each device you sign in on.${CFG.ownerUid?"":`<br>To lock this planner to your account, put this ID in config.js as <code>ownerUid</code>: <code style="user-select:all">${esc(user&&user.uid)}</code>`}</p><button class="btn s g" data-act="signout">Sign out</button>`:`<p class="small" style="margin-top:0">${S.setupMissing?"Firebase isn’t set up yet (see the README), so changes are saved on this device only.":"Not signed in, so changes are saved on this device only."}</p>${S.setupMissing?"":`<button class="btn s" data-act="signin">Sign in with Google</button>`}`}
  <div class="add"><button class="btn s g" data-act="export">Download my data</button></div>
  <label class="small" for="imp" style="display:block;margin-top:12px">Import data: paste an export from Daily Rituals</label><textarea id="imp" style="min-height:80px"></textarea><button class="btn s g" data-act="import" style="margin-top:6px">Import</button></div></div>`}
-function vMore(){return`<header class="top"><div class="tl"><h1>More</h1></div></header><div class="panel">${[["calendar","Grimoire Calendar"],["study","Study Sanctum"],["journal","Mood Journal & mood roll"],["lists","Manage weekly & weekend lists"],["archive","Archive of Days"],["setup","Setup"]].map(([h,t])=>`<div class="row"><a href="#${h}" class="grow" style="min-height:44px;display:flex;align-items:center">${t}</a></div>`).join("")}</div>${quote(3)}<div style="text-align:center;color:var(--char)">${icon("cat","width:70px;height:82px")}</div>`}
+function vMore(){return`<header class="top"><div class="tl"><h1>More</h1></div></header><div class="panel">${[["quick","Quick Log"],["calendar","Grimoire Calendar"],["study","Study Sanctum"],["journal","Mood Journal & mood roll"],["lists","Manage weekly & weekend lists"],["archive","Archive of Days"],["setup","Setup"]].map(([h,t])=>`<div class="row"><a href="#${h}" class="grow" style="min-height:44px;display:flex;align-items:center">${t}</a></div>`).join("")}</div>${quote(3)}<div style="text-align:center;color:var(--char)">${icon("cat","width:70px;height:82px")}</div>`}
 /* ---------- bring entries saved on this device (before sign-in) into the synced planner ---------- */
 const byId=(a,b)=>{const o=[...(a||[])];(b||[]).forEach(x=>{if(x&&!o.some(y=>y&&y.id===x.id))o.push(x)});return o};
 const isDef=(v,k)=>JSON.stringify(v)===JSON.stringify(k);
@@ -631,8 +637,8 @@ function vSignin(){const fb=configured();return`<div class="panel" style="max-wi
  <p>Wander back to <a href="https://sahanajaha.github.io/">the rest of the house</a>: the poems, the library and the little games all love visitors.</p>
  <div style="color:var(--char)">${icon("cat","width:64px;height:76px")}</div>
  <p style="margin:16px 0 0">${fb?`<button class="btn s g" data-act="signin">Sahana? Sign in</button>${LS.get("owner")?` <button class="btn s g" data-act="localmode">Open this device’s copy</button>`:""}`:`<button class="btn s g" data-act="localmode">Sahana? Open on this device</button>`}</p></div>`}
-const VIEWS={today:()=>vPage("today"),rituals:()=>vPage("rituals"),todo:()=>vPage("todo"),extra:()=>vPage("extra"),calendar:vCalendar,lists:vLists,study:vStudy,journal:vJournal,archive:vArchive,setup:vSetup,more:vMore};
-const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"today"};
+const VIEWS={today:()=>vPage("today"),rituals:()=>vPage("rituals"),todo:()=>vPage("todo"),extra:()=>vPage("extra"),calendar:vCalendar,lists:vLists,study:vStudy,journal:vJournal,archive:vArchive,setup:vSetup,more:vMore,quick:vQuick};
+const route=()=>{const h=location.hash.slice(1).split("/")[0];return VIEWS[h]?h:"today"};
 function typing(){const a=document.activeElement;return a&&a.closest&&a.closest("#view")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/checkbox|radio|button|submit/.test(a.type))||a.tagName==="SELECT")}
 function render(force){
  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===route()));
@@ -643,7 +649,58 @@ function render(force){
  if(S.mode==="signin"){$("#view").innerHTML=vSignin();setSync();return}
  if(!force&&typing()){S.dirty=true;return}
  S.dirty=false;const a=document.activeElement,fid=a&&a.id;const v=$("#view");v.innerHTML=VIEWS[route()]();
- if(fid){const el=document.getElementById(fid);if(el&&el!==document.body){el.focus({preventScroll:true})}}tick();setSync()}
+ if(fid){const el=document.getElementById(fid);if(el&&el!==document.body){el.focus({preventScroll:true})}}
+ if(S.qfocus&&route()==="quick"){const el=document.getElementById(S.qfocus);S.qfocus=null;if(el){el.scrollIntoView({block:"center"});el.focus({preventScroll:true})}}
+ tick();setSync();qRun()}
+
+/* ---------- Quick Log: one page for the phone home screen, plus one-tap links (#quick/water etc.) ---------- */
+const QACTS={water:1,meds:1,bed:1,awake:1,snack:1,breakfast:1,lunch:1,dinner:1};
+const QFOCUS={thought:"f-dump",spend:"q-amt",mood:"q-mood"};
+let qPending=null,qBusy=false;
+function slotNow(){const n=nowMin();return SLOTS.map(x=>x[0]).find(sl=>n>=SLOT_START[sl]&&n<SLOT_END[sl])||"night"}
+function qInit(){const h=location.hash.slice(1).split("/");
+ if(h[0]==="quick"&&h[1]){if(QACTS[h[1]])qPending=h[1];else if(QFOCUS[h[1]])S.qfocus=QFOCUS[h[1]];history.replaceState(null,"","#quick");return}
+ if(!location.hash&&S.narrow&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))history.replaceState(null,"","#quick")}
+/* before changing anything, make sure today's page is the latest from the cloud, so a one-tap log never overwrites it */
+async function qRun(){if(!qPending||qBusy||(S.mode!=="db"&&S.mode!=="local"))return;qBusy=true;
+ if(S.mode==="db"){const now=new Date(),ds=[-1,0,1].map(i=>ymd(addD(now,i)));
+  try{await Promise.race([Promise.all([FB.getDocFromServer(FB.doc(fs,fpath("settings"))),...ds.map(x=>FB.getDocFromServer(FB.doc(fs,fpath("day-"+x))))]).then(([s,...dd])=>{
+   if(s.exists()&&!pending.has("settings"))S.set={...defSet(),...s.data()};dd.forEach((d,i)=>{if(d.exists()&&!pending.has("day-"+ds[i]))S.days[ds[i]]={...blankDay(ds[i]),...d.data()}})}),new Promise(r=>setTimeout(r,6000))])}
+  catch(e){console.error(e)}}
+ const a=qPending;qPending=null;qBusy=false;quickDo(a);render(true)}
+function quickDo(a){const t=T0(),d=mday(t),g=+S.set.waterGoal||8;S.qundo=null;
+ if(a==="water"){d.water=(d.water||0)+1;saveDay(t);S.qmsg="Glass "+d.water+" of "+g+" logged.";S.qundo=()=>{const x=mday(t);x.water=Math.max(0,(x.water||0)-1);saveDay(t)};return}
+ if(a==="meds"){const sl=slotNow(),lbl=SLOTS.find(x=>x[0]===sl)[1].toLowerCase(),due=(S.set.meds||[]).filter(m=>medSlots(m).includes(sl)&&!taken(d,m,sl));
+  if(!due.length){S.qmsg=(S.set.meds||[]).some(m=>medSlots(m).includes(sl))?"All "+lbl+" meds were already taken.":"No meds set for the "+lbl+".";return}
+  const at=hm(new Date()),keys=due.map(m=>m.id+":"+sl);d.meds={...d.meds};keys.forEach(k=>d.meds[k]=at);saveDay(t);
+  S.qmsg="Took "+due.map(m=>m.name).join(", ")+" ("+lbl+").";S.qundo=()=>{const x=mday(t);x.meds={...x.meds};keys.forEach(k=>delete x.meds[k]);saveDay(t)};return}
+ if(a==="snack"){ACT.snack();S.qmsg="Snack logged at "+hm(new Date())+".";S.qundo=()=>{const x=mday(t);x.snacks=(x.snacks||[]).slice(0,-1);saveDay(t)};return}
+ if(a==="breakfast"||a==="lunch"||a==="dinner"){const had=(d.meals||{})[a];ACT.ate({dataset:{m:a}});S.qmsg=a[0].toUpperCase()+a.slice(1)+" logged at "+hm(new Date())+".";
+  S.qundo=()=>{const x=mday(t),m={...x.meals};if(had)m[a]=had;else delete m[a];x.meals=m;saveDay(t)};return}
+ if(a==="bed"){ACT.tobed();S.qmsg="Bedtime logged. Sleep well.";S.qundo=()=>ACT.unbed();return}
+ if(a==="awake"){const had=(d.sleep||{}).wake;ACT.awake();S.qmsg="Good morning. Woke at "+d.sleep.wake+".";S.qundo=()=>{const x=mday(t),s={...(x.sleep||{})};if(had)s.wake=had;else delete s.wake;x.sleep=s;saveDay(t)}}}
+function vQuick(){const t=today(),d=day(t),g=+S.set.waterGoal||8,sl=slotNow(),ms=S.set.meds||[],hs=S.set.habits||[],n=+d.roll||0,b=n?band(n):null;
+ const card=(c,title,body,id)=>`<section class="card t-${c} qk"${id?` id="${id}"`:""}><h2 class="hd"><span>${title}</span></h2><div class="bd">${body}</div></section>`;
+ const meal=m=>`<button class="pill" data-act="ate" data-m="${m}" aria-pressed="${!!(d.meals||{})[m]}">${m[0].toUpperCase()+m.slice(1)}${(d.meals||{})[m]?" · "+esc(d.meals[m]):""}</button>`;
+ const dueN=ms.filter(m=>medSlots(m).includes(sl)&&!taken(d,m,sl)).length;
+ return`<header class="top"><div class="tl"><div><h1>Quick Log</h1><div class="sub">${pdate(t).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div></div></div><div class="tools"><a class="btn g s" href="#today">Full planner</a></div></header>
+ ${S.qmsg?`<div class="banner" role="status"><span class="grow">✓ ${esc(S.qmsg)}</span>${S.qundo?`<button class="btn s g" data-act="qundo">Undo</button>`:""}<button class="x" data-act="qclose" aria-label="Dismiss">×</button></div>`:""}
+ ${moveBanner()}
+ <div class="cols">
+ ${card("sage","Water",`<div class="qrow"><button class="btn big2" data-act="qwater">${icon("water","width:18px;height:24px")} + Glass</button><span style="font:700 28px 'Cormorant Garamond',serif">${d.water||0}<span class="small"> / ${g}</span></span><button class="btn g s" data-act="qwaterless" aria-label="Remove a glass" ${d.water?"":"disabled"}>−</button></div>`)}
+ ${card("lav","Potions &amp; remedies",ms.length?`${dueN?`<div class="qrow" style="margin-bottom:8px"><button class="btn big2" data-act="qmeds">Took all ${SLOTS.find(x=>x[0]===sl)[1].toLowerCase()} meds (${dueN})</button></div>`:""}${SLOTS.map(([s2,label])=>{const list=ms.filter(m=>medSlots(m).includes(s2));if(!list.length)return"";
+  return`<div class="qrow"><span class="qlbl">${label}${s2===sl?' <span class="small">· now</span>':""}</span>${list.map(m=>{const tk=taken(d,m,s2);return`<button class="pill" data-act="med" data-id="${m.id}" data-slot="${s2}" aria-pressed="${!!tk}">${esc(m.name)}${tk?" ✓ "+esc(tk):""}</button>`}).join("")}</div>`}).join("")}`:`<p class="empty">Add your meds in <a href="#setup">Setup</a>.</p>`)}
+ ${card("sage","Habits",hs.length?`<div class="qrow">${hs.map(h=>{const tg=h.target||1,v=hval(t,h);return`<button class="pill" data-act="habit" data-h="${h.id}" data-d="${t}" aria-pressed="${v>=tg}">${esc(h.name)}${tg>1?" "+v+"/"+tg:v>=tg?" ✓":""}</button>`}).join("")}</div><p class="qhint" style="margin:8px 0 0">Tap to count; tapping a finished habit clears it.</p>`:`<p class="empty">Add habits in <a href="#rituals">Daily Rituals</a>.</p>`)}
+ ${card("rose","Meals",`<div class="qrow">${["breakfast","lunch","dinner"].map(meal).join("")}<button class="pill" data-act="snack">+ Snack${(d.snacks||[]).length?" ("+d.snacks.length+")":""}</button></div>`)}
+ ${card("night","Night Watch",`<div class="qrow"><button class="btn big2" data-act="tobed">${icon("moon","width:16px;height:16px")}Going to bed</button><button class="btn g big2" data-act="awake">I’m awake${(d.sleep||{}).wake?" · "+esc(d.sleep.wake):""}</button></div>`)}
+ ${card("gold","Coin Purse",`<form class="add" data-form="spend" style="margin:0"><input id="q-amt" name="amt" inputmode="decimal" placeholder="Amount (${esc(S.set.currency)})" aria-label="Amount" required style="flex:1 1 110px"><input name="name" placeholder="What for" aria-label="What for" required autocomplete="off"><select name="cat" aria-label="Category">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><button class="btn">Log</button></form><p class="small" style="margin:8px 0 0">Spent today: ${esc(money(sumSp(t)))}</p>`)}
+ ${card("lav","Mood roll",`<div id="q-mood" tabindex="-1" style="display:flex;align-items:center;gap:10px">${d20(n,52)}<strong style="font:700 20px 'Cormorant Garamond',serif">${b?esc(b[2]):"How did today roll?"}</strong></div><div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>`)}
+ ${card("rose","Thought Dump",`<textarea id="f-dump" data-f="dump" placeholder="Anything and everything…" style="min-height:80px" aria-label="Thought Dump">${esc(d.dump)}</textarea><div class="between" style="margin-top:6px"><span class="small">${(d.notes||[]).length?(d.notes.length+" filed today"):"Filed thoughts go to the Mood Journal."}</span><button class="btn s" data-act="filenote">File it</button></div>`)}
+ </div>`}
+function qSetup(){const base=location.origin+location.pathname,L=[["water","+1 glass of water"],["meds","Took the meds due now"],["snack","Had a snack"],["bed","Going to bed"],["awake","I’m awake"],["thought","Jot a thought"],["spend","Log spending"],["mood","Roll my mood"]];
+ return`<div class="panel"><h2>iPhone shortcuts &amp; widget</h2><p class="small" style="margin-top:0">Each link below logs something in one tap (or opens the right box). Put them in the Shortcuts app to get home-screen buttons and a widget:</p>
+ <ol class="small" style="margin:0 0 10px;padding-left:20px"><li>Open <strong>Shortcuts</strong>, tap <strong>+</strong>, search for <strong>Open URLs</strong> and add it.</li><li>Tap <strong>Copy</strong> below, paste the link into the action, and name the shortcut (e.g. “Water”). Pick an icon if you like.</li><li>For a widget: long-press the home screen › <strong>Edit › Add Widget › Shortcuts</strong>, choose the size, and pick your shortcuts. Or use the shortcut’s ⓘ › <strong>Add to Home Screen</strong> for a single icon.</li></ol>
+ ${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</div>`}
 
 /* ---------- actions ---------- */
 const T0=()=>today();
@@ -714,6 +771,9 @@ const ACT={
  unreward:b=>{S.set.rewards=S.set.rewards.filter(x=>x.id!==b.dataset.id);saveSet()},
  unmed:b=>{S.set.meds=S.set.meds.filter(x=>x.id!==b.dataset.id);saveSet()},
  unhabit:b=>{S.set.habits=S.set.habits.filter(x=>x.id!==b.dataset.id);saveSet()},
+ qundo:()=>{if(S.qundo)S.qundo();S.qundo=null;S.qmsg="Undone."},qclose:()=>{S.qmsg="";S.qundo=null},
+ qwater:()=>quickDo("water"),qwaterless:()=>{const d=mday(T0());d.water=Math.max(0,(d.water||0)-1);saveDay(T0())},qmeds:()=>quickDo("meds"),
+ copyurl:b=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied. Paste it into the Open URLs action."),()=>toast("Couldn’t copy. Press and hold the link to copy it."))},
  signin:()=>{signIn()},localmode:()=>{LS.set("owner",1);S.mode="local";loadLocal();setSync()},
  signout:()=>{FB.signOut(S.auth);gtok=null;LS.del("gconnected");S.gcal=[]},
  gconnect:()=>{S.gmsg="";gRequest("").then(()=>{gKey="";return gsync(true)}).catch(e=>{S.gstate="disconnected";S.gmsg=e.message;render(true)})},
@@ -761,10 +821,11 @@ let drag=null;
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest("[data-w]");if(c&&S.arr){drag=c.dataset.w;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",drag)}catch(x){}}});
 document.addEventListener("dragover",e=>{if(drag&&e.target.closest&&e.target.closest("[data-w]"))e.preventDefault()});
 document.addEventListener("drop",e=>{const c=e.target.closest&&e.target.closest("[data-w]");if(!drag||!c)return;e.preventDefault();const o=order().filter(k=>k!==drag);o.splice(o.indexOf(c.dataset.w),0,drag);drag=null;setOrder(o);render(true)});
-addEventListener("hashchange",()=>{render(true);scrollTo(0,0)});
+addEventListener("hashchange",()=>{qInit();render(true);scrollTo(0,0)});
 matchMedia("(max-width:760px)").addEventListener("change",m=>{S.narrow=m.matches;render(true)});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{theme();render(true)});
 setInterval(()=>{if(today()!==S.cur){S.cur=today();S.sealAsk=false;gKey="";gsync();render(true)}else if(route()==="today"&&!typing())render()},60000);
+qInit();
 init();
 }
 </script>

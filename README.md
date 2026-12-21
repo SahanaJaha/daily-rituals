@@ -52,6 +52,23 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 2. Go to **Setup** or the calendar, and press **Connect Google Calendar**. Google warns that the app isn't verified, because it's your own app in testing mode. Choose **Continue**.
 3. **On your phone:** open the same address, sign in, then use **Share › Add to Home Screen** (iPhone) or **⋮ › Add to Home screen** (Android).
 
+### Quick Log and iPhone widget
+
+- **Quick Log** (the **Log** tab on a phone) has big buttons for water, meds, habits, meals, sleep, spending, mood and thoughts. The home-screen app opens straight onto it.
+- **One-tap links** log something without opening a page first:
+
+  | Link ending | What it does |
+  |---|---|
+  | `#quick/water` | +1 glass of water |
+  | `#quick/meds` | marks the meds due now (morning, afternoon or night) as taken |
+  | `#quick/snack` | logs a snack at the current time |
+  | `#quick/breakfast`, `#quick/lunch`, `#quick/dinner` | logs that meal now |
+  | `#quick/bed`, `#quick/awake` | Night Watch: going to bed, I'm awake |
+  | `#quick/thought`, `#quick/spend`, `#quick/mood` | opens Quick Log at that box |
+
+  Each one shows what it logged with an **Undo** button. The full links are in **Setup › iPhone shortcuts & widget**, with Copy buttons.
+- **Widget:** in the **Shortcuts** app, make a shortcut with the **Open URLs** action and one of the links. Then long-press the home screen › **Edit › Add Widget › Shortcuts** to put several on your home screen as buttons. These open in Safari, so sign in once in Safari on your phone.
+
 ### Good to know
 
 - **Calendar sign-in:** Google's calendar permission lasts about an hour. When it runs out, the app tries to renew it. If your browser blocks that, a **Connect Google Calendar** button appears: one tap reconnects.
@@ -66,4 +83,4 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 | `index.html` | The whole app |
 | `config.js` | Your Firebase and Google keys (fill in) |
 | `firestore.rules` | Database security rules to paste into Firebase |
-| `manifest.webmanifest`, `icon.svg` | Home-screen app icon and name |
+| `manifest.webmanifest`, `icon.svg`, `apple-touch-icon.png` | Home-screen app icon and name |
