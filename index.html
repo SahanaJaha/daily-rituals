@@ -740,7 +740,7 @@ function qSetup(){const base=location.origin+location.pathname,L=[["water","+1 g
  :`<ol class="small" style="margin:0 0 10px;padding-left:20px"><li>Copy your widget link.</li><li>On your iPhone, tap a shortcut below to add it, and paste the link when it asks.</li><li>Long-press the home screen › <strong>Edit › Add Widget › Shortcuts</strong>, and put your shortcuts in it.</li></ol>
  <div class="qrow" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn s" data-act="copyurl" data-u="${esc(wurl())}">Copy my widget link</button>${S.wask?`<span class="small">Shortcuts using the old link will stop working.</span><button class="btn s" data-act="wkey">Replace it</button><button class="btn s g" data-act="wno">Keep it</button>`:`<button class="btn s g" data-act="wask">Replace link</button>`}</div>
  <p class="small">Keep this link private: anyone who has it can add entries, but can’t read your planner.</p>
- <div style="display:flex;flex-wrap:wrap;gap:8px">${SHORTCUTS.map(n=>`<a class="btn s g" href="shortcuts/${encodeURIComponent(n)}.shortcut?v=2">${n}</a>`).join("")}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px">${SHORTCUTS.map(n=>`<a class="btn s g" href="shortcuts/${encodeURIComponent(n)}.shortcut?v=3">${n}</a>`).join("")}</div>
  <p class="small">Entries wait safely and appear the next time the planner is open.</p>`}
  <details style="margin-top:12px"><summary>Links that open the planner instead</summary>${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</details></div>`}
 
