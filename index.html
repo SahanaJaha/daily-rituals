@@ -280,8 +280,9 @@ const day=d=>S.days[d]||blankDay(d);
 const mday=d=>S.days[d]||(S.days[d]=blankDay(d));
 /* the planner day: ends 1 hour after "Going to bed", or at 4 am if bedtime isn't logged */
 const nextD=d=>ymd(addD(pdate(d),1));
-function activeDay(){const now=new Date(),cal=ymd(now);let a=now.getHours()<4?ymd(addD(now,-1)):cal;
- const lim=nextD(cal);for(let i=0;i<2;i++){const c=day(a).closedAt;if(c&&Date.now()>=c+3600000&&a<lim)a=nextD(a);else break}return a}
+function dayAt(now,get){const cal=ymd(now);let a=now.getHours()<4?ymd(addD(now,-1)):cal;
+ const lim=nextD(cal);for(let i=0;i<2;i++){const c=get(a).closedAt;if(c&&now.getTime()>=c+3600000&&a<lim)a=nextD(a);else break}return a}
+const activeDay=()=>dayAt(new Date(),day);
 today=activeDay;
 const nowMin=()=>Math.round((Date.now()-pdate(today()).getTime())/60000);
 function sealDay(a){const d=mday(a),nx=nextD(a),n=mday(nx);let moved=false;
@@ -304,7 +305,42 @@ function subscribe(){const err=e=>{console.error(e);setSync("err")};unsubs.forEa
   S[key]=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!keep.some(k=>k.id===x.id)).concat(keep);render()},err);
  unsubs=[FB.onSnapshot(FB.doc(fs,base+"/meta/settings"),s=>{if(pending.has("settings"))return;S.set={...defSet(),...(s.exists()?s.data():{})};theme();render()},err),
   FB.onSnapshot(FB.query(FB.collection(fs,base+"/days"),FB.orderBy("date","desc"),FB.limit(200)),onDays,err),
-  coll("masters","lists/masters","masters"),coll("events","lists/events","events")];setSync("ok")}
+  coll("masters","lists/masters","masters"),coll("events","lists/events","events"),
+  FB.onSnapshot(FB.doc(fs,base+"/meta/widget"),s=>{const k=s.exists()?s.data().key:"";if(k===S.wkey)return;S.wkey=k;watchInbox();render()},err),()=>{inboxOff();S.wkey=""}];setSync("ok")}
+/* ---------- widget inbox: phone shortcuts drop entries here in the background; the planner files them when it's open ---------- */
+let inboxUn=null,inbox=[],draining=false,drainT;
+function inboxOff(){if(inboxUn)inboxUn();inboxUn=null;inbox=[]}
+function watchInbox(){inboxOff();if(!S.wkey)return;
+ inboxUn=FB.onSnapshot(FB.collection(fs,base+"/widget/"+S.wkey+"/inbox"),s=>{inbox=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>stamp(a)-stamp(b));drainInbox()},e=>console.error(e))}
+const stamp=o=>{const t=Date.parse(o.at);return isNaN(t)?Date.now():Math.min(t,Date.now())};
+/* each entry is applied and removed in one transaction, so two open devices can't count it twice */
+async function drainInbox(){if(draining||!inbox.length||S.mode!=="db")return;clearTimeout(drainT);
+ if(pending.size){drainT=setTimeout(drainInbox,600);return}
+ draining=true;const key=S.wkey,b0=base,msgs=[];
+ try{while(inbox.length&&S.wkey===key&&base===b0){const o=inbox[0],ref=FB.doc(fs,b0+"/widget/"+key+"/inbox/"+o.id),now=new Date(stamp(o)),ds=[-1,0,1,2].map(i=>ymd(addD(now,i)));
+   const res=await FB.runTransaction(fs,async tx=>{const it=await tx.get(ref);if(!it.exists())return null;
+    const st=await tx.get(FB.doc(fs,b0+"/meta/settings")),D={};for(const x of ds){const q=await tx.get(FB.doc(fs,b0+"/days/"+x));D[x]={...blankDay(x),...(q.exists()?q.data():{})}}
+    const set={...defSet(),...(st.exists()?st.data():{})},a=dayAt(now,x=>D[x]||blankDay(x)),r=applyLog(o,D,a,now,set);
+    r.days.forEach(x=>tx.set(FB.doc(fs,b0+"/days/"+x),clean(D[x])));tx.delete(ref);return{...r,D,a,now,set}});
+   inbox=inbox.filter(x=>x.id!==o.id);
+   if(res){res.days.forEach(x=>{if(!pending.has("day-"+x))S.days[x]=res.D[x]});if(res.days.some(x=>pending.has("day-"+x))){const L={};ds.forEach(x=>L[x]=mday(x));applyLog(o,L,res.a,now,res.set)}msgs.push(res.msg)}}}
+ catch(e){console.error(e);drainT=setTimeout(drainInbox,15000)}
+ draining=false;if(msgs.length){toast("From your widget: "+msgs.slice(0,3).join(", ")+(msgs.length>3?" and "+(msgs.length-3)+" more":"")+".");render()}}
+function applyLog(o,D,a,now,set){const d=D[a],at=hm(now),tx=String(o.text||"").trim(),ok=msg=>({days:[a],msg}),no=msg=>({days:[],msg});
+ switch(o.act){
+  case"water":d.water=(d.water||0)+1;return ok("a glass of water");
+  case"snack":d.snacks=[...(d.snacks||[]),at];return ok("a snack");
+  case"breakfast":case"lunch":case"dinner":d.meals={...d.meals,[o.act]:at};return ok(o.act);
+  case"awake":d.sleep={...(d.sleep||{}),wake:at};return ok("woke at "+at);
+  case"bed":{const nx=nextD(a);D[nx].sleep={...(D[nx].sleep||{}),bed:at};d.closedAt=now.getTime();return{days:[a,nx],msg:"bedtime "+at}}
+  case"meds":{const m=Math.round((now-pdate(a))/60000),sl=SLOTS.map(x=>x[0]).find(x=>m>=SLOT_START[x]&&m<SLOT_END[x])||"night",due=(set.meds||[]).filter(x=>medSlots(x).includes(sl)&&!taken(d,x,sl));
+   if(!due.length)return no("no "+sl+" meds were due");d.meds={...d.meds};due.forEach(x=>d.meds[x.id+":"+sl]=at);return ok(sl+" meds")}
+  case"habit":{const h=(set.habits||[]).find(x=>x.name.trim().toLowerCase()===tx.toLowerCase());if(!h)return no("no habit is called “"+tx+"”");
+   const tg=h.target||1,v0=(d.habits||{})[h.id],v=v0===true?tg:+v0||0;d.habits={...d.habits,[h.id]:Math.min(tg,v+1)};return ok(h.name)}
+  case"thought":if(!tx)return no("an empty thought");d.notes=[...(d.notes||[]),{id:nid(),at,text:tx}];return ok("a thought");
+  case"spend":{const n=parseFloat(String(o.amt||"").replace(/[^0-9.]/g,""));if(!(n>0))return no("spending without an amount");d.spends=[...(d.spends||[]),{id:nid(),name:tx||"Something",amt:n,cat:"other",at}];return ok("spending")}
+  case"mood":{const n=Math.round(+tx);if(!(n>=1&&n<=20))return no("a mood roll that wasn’t 1 to 20");d.roll=n;d.mood=band(n)[2];return ok("mood roll "+n)}}
+ return no("an entry I didn’t recognise")}
 function loadLocal(){S.set={...defSet(),...(LS.get("settings")||{})};S.days={};
  LS.keys("day-").forEach(k=>{const v=LS.get(k);if(v&&v.date)S.days[v.date]={...blankDay(v.date),...v}});
  S.masters=LS.keys("lists/masters/").map(k=>({...LS.get(k),id:k.split("/").pop()}));
@@ -697,10 +733,16 @@ function vQuick(){const t=today(),d=day(t),g=+S.set.waterGoal||8,sl=slotNow(),ms
  ${card("lav","Mood roll",`<div id="q-mood" tabindex="-1" style="display:flex;align-items:center;gap:10px">${d20(n,52)}<strong style="font:700 20px 'Cormorant Garamond',serif">${b?esc(b[2]):"How did today roll?"}</strong></div><div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>`)}
  ${card("rose","Thought Dump",`<textarea id="f-dump" data-f="dump" placeholder="Anything and everything…" style="min-height:80px" aria-label="Thought Dump">${esc(d.dump)}</textarea><div class="between" style="margin-top:6px"><span class="small">${(d.notes||[]).length?(d.notes.length+" filed today"):"Filed thoughts go to the Mood Journal."}</span><button class="btn s" data-act="filenote">File it</button></div>`)}
  </div>`}
+const wurl=()=>"https://firestore.googleapis.com/v1/projects/"+CFG.firebase.projectId+"/databases/%28default%29/documents/"+base+"/widget/"+S.wkey+"/inbox?key="+CFG.firebase.apiKey;
+const SHORTCUTS=["Water","Meds","Habit","Breakfast","Lunch","Dinner","Snack","Going to bed","Awake","Thought","Spend","Mood"];
 function qSetup(){const base=location.origin+location.pathname,L=[["water","+1 glass of water"],["meds","Took the meds due now"],["snack","Had a snack"],["bed","Going to bed"],["awake","I’m awake"],["thought","Jot a thought"],["spend","Log spending"],["mood","Roll my mood"]];
- return`<div class="panel"><h2>iPhone shortcuts &amp; widget</h2><p class="small" style="margin-top:0">Each link below logs something in one tap (or opens the right box). Put them in the Shortcuts app to get home-screen buttons and a widget:</p>
- <ol class="small" style="margin:0 0 10px;padding-left:20px"><li>Open <strong>Shortcuts</strong>, tap <strong>+</strong>, search for <strong>Open URLs</strong> and add it.</li><li>Tap <strong>Copy</strong> below, paste the link into the action, and name the shortcut (e.g. “Water”). Pick an icon if you like.</li><li>For a widget: long-press the home screen › <strong>Edit › Add Widget › Shortcuts</strong>, choose the size, and pick your shortcuts. Or use the shortcut’s ⓘ › <strong>Add to Home Screen</strong> for a single icon.</li></ol>
- ${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</div>`}
+ return`<div class="panel"><h2>iPhone widget</h2>${S.mode!=="db"?`<p class="small" style="margin-top:0">Sign in to log from a widget without opening the planner.</p>`:!S.wkey?`<p class="small" style="margin-top:0">Log from your home screen without opening the planner. First, make your private widget link.</p><button class="btn s" data-act="wkey">Make my widget link</button>`
+ :`<ol class="small" style="margin:0 0 10px;padding-left:20px"><li>Copy your widget link.</li><li>On your iPhone, tap a shortcut below to add it, and paste the link when it asks.</li><li>Long-press the home screen › <strong>Edit › Add Widget › Shortcuts</strong>, and put your shortcuts in it.</li></ol>
+ <div class="qrow" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn s" data-act="copyurl" data-u="${esc(wurl())}">Copy my widget link</button>${S.wask?`<span class="small">Shortcuts using the old link will stop working.</span><button class="btn s" data-act="wkey">Replace it</button><button class="btn s g" data-act="wno">Keep it</button>`:`<button class="btn s g" data-act="wask">Replace link</button>`}</div>
+ <p class="small">Keep this link private: anyone who has it can add entries, but can’t read your planner.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px">${SHORTCUTS.map(n=>`<a class="btn s g" href="shortcuts/${encodeURIComponent(n)}.shortcut">${n}</a>`).join("")}</div>
+ <p class="small">Entries wait safely and appear the next time the planner is open.</p>`}
+ <details style="margin-top:12px"><summary>Links that open the planner instead</summary>${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</details></div>`}
 
 /* ---------- actions ---------- */
 const T0=()=>today();
@@ -773,7 +815,10 @@ const ACT={
  unhabit:b=>{S.set.habits=S.set.habits.filter(x=>x.id!==b.dataset.id);saveSet()},
  qundo:()=>{if(S.qundo)S.qundo();S.qundo=null;S.qmsg="Undone."},qclose:()=>{S.qmsg="";S.qundo=null},
  qwater:()=>quickDo("water"),qwaterless:()=>{const d=mday(T0());d.water=Math.max(0,(d.water||0)-1);saveDay(T0())},qmeds:()=>quickDo("meds"),
- copyurl:b=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied. Paste it into the Open URLs action."),()=>toast("Couldn’t copy. Press and hold the link to copy it."))},
+ copyurl:b=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied."),()=>toast("Couldn’t copy. Press and hold the link to copy it."))},
+ wkey:()=>{const a=crypto.getRandomValues(new Uint8Array(20)),k=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");S.wask=false;
+  FB.setDoc(FB.doc(fs,base+"/meta/widget"),{key:k}).catch(e=>{console.error(e);toast("Couldn’t save the widget link.")})},
+ wask:()=>{S.wask=true},wno:()=>{S.wask=false},
  signin:()=>{signIn()},localmode:()=>{LS.set("owner",1);S.mode="local";loadLocal();setSync()},
  signout:()=>{FB.signOut(S.auth);gtok=null;LS.del("gconnected");S.gcal=[]},
  gconnect:()=>{S.gmsg="";gRequest("").then(()=>{gKey="";return gsync(true)}).catch(e=>{S.gstate="disconnected";S.gmsg=e.message;render(true)})},

@@ -67,7 +67,13 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
   | `#quick/thought`, `#quick/spend`, `#quick/mood` | opens Quick Log at that box |
 
   Each one shows what it logged with an **Undo** button. The full links are in **Setup › iPhone shortcuts & widget**, with Copy buttons.
-- **Widget:** in the **Shortcuts** app, make a shortcut with the **Open URLs** action and one of the links. Then long-press the home screen › **Edit › Add Widget › Shortcuts** to put several on your home screen as buttons. These open in Safari, so sign in once in Safari on your phone.
+- **Widget that logs without opening the planner:**
+  1. Paste the current `firestore.rules` into Firebase › Firestore › Rules and press **Publish** (needed once).
+  2. In the planner, open **Setup › iPhone widget**, press **Make my widget link**, then **Copy my widget link**.
+  3. On your iPhone, tap a shortcut there to add it, and paste the link when it asks.
+  4. Long-press the home screen › **Edit › Add Widget › Shortcuts**.
+
+  Entries wait in a private inbox and are filed under the time you tapped, the next time the planner is open. The link can add entries but can't read anything. **Replace link** turns off the old one.
 
 ### Good to know
 
@@ -82,5 +88,6 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 |---|---|
 | `index.html` | The whole app |
 | `config.js` | Your Firebase and Google keys (fill in) |
+| `shortcuts/` | Ready-made iPhone shortcuts for the widget (they contain no keys) |
 | `firestore.rules` | Database security rules to paste into Firebase |
 | `manifest.webmanifest`, `icon.svg`, `apple-touch-icon.png` | Home-screen app icon and name |
