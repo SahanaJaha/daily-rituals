@@ -73,6 +73,8 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
   3. On your iPhone, tap a shortcut there to add it, and paste the link when it asks.
   4. Long-press the home screen › **Edit › Add Widget › Shortcuts**.
 
+  **Meds** asks morning, afternoon or night, and marks all of that time's meds as taken. **Meals** asks breakfast, lunch, dinner or snack.
+
   Entries wait in a private inbox and are filed under the time you tapped, the next time the planner is open. The link can add entries but can't read anything. **Replace link** turns off the old one.
 
 ### Good to know

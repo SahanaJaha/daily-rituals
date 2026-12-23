@@ -326,14 +326,16 @@ async function drainInbox(){if(draining||!inbox.length||S.mode!=="db")return;cle
    if(res){res.days.forEach(x=>{if(!pending.has("day-"+x))S.days[x]=res.D[x]});if(res.days.some(x=>pending.has("day-"+x))){const L={};ds.forEach(x=>L[x]=mday(x));applyLog(o,L,res.a,now,res.set)}msgs.push(res.msg)}}}
  catch(e){console.error(e);drainT=setTimeout(drainInbox,15000)}
  draining=false;if(msgs.length){toast("From your widget: "+msgs.slice(0,3).join(", ")+(msgs.length>3?" and "+(msgs.length-3)+" more":"")+".");render()}}
-function applyLog(o,D,a,now,set){const d=D[a],at=hm(now),tx=String(o.text||"").trim(),ok=msg=>({days:[a],msg}),no=msg=>({days:[],msg});
+function applyLog(o,D,a,now,set){const d=D[a],at=hm(now),tx=String(o.text||"").trim(),pick=tx.toLowerCase(),ok=msg=>({days:[a],msg}),no=msg=>({days:[],msg});
  switch(o.act){
   case"water":d.water=(d.water||0)+1;return ok("a glass of water");
   case"snack":d.snacks=[...(d.snacks||[]),at];return ok("a snack");
   case"breakfast":case"lunch":case"dinner":d.meals={...d.meals,[o.act]:at};return ok(o.act);
+  case"meal":if(pick==="snack"){d.snacks=[...(d.snacks||[]),at];return ok("a snack")}
+   if(!["breakfast","lunch","dinner"].includes(pick))return no("a meal I didn’t recognise");d.meals={...d.meals,[pick]:at};return ok(pick);
   case"awake":d.sleep={...(d.sleep||{}),wake:at};return ok("woke at "+at);
   case"bed":{const nx=nextD(a);D[nx].sleep={...(D[nx].sleep||{}),bed:at};d.closedAt=now.getTime();return{days:[a,nx],msg:"bedtime "+at}}
-  case"meds":{const m=Math.round((now-pdate(a))/60000),sl=SLOTS.map(x=>x[0]).find(x=>m>=SLOT_START[x]&&m<SLOT_END[x])||"night",due=(set.meds||[]).filter(x=>medSlots(x).includes(sl)&&!taken(d,x,sl));
+  case"meds":{const m=Math.round((now-pdate(a))/60000),sl=SLOTS.some(x=>x[0]===pick)?pick:SLOTS.map(x=>x[0]).find(x=>m>=SLOT_START[x]&&m<SLOT_END[x])||"night",due=(set.meds||[]).filter(x=>medSlots(x).includes(sl)&&!taken(d,x,sl));
    if(!due.length)return no("no "+sl+" meds were due");d.meds={...d.meds};due.forEach(x=>d.meds[x.id+":"+sl]=at);return ok(sl+" meds")}
   case"habit":{const h=(set.habits||[]).find(x=>x.name.trim().toLowerCase()===tx.toLowerCase());if(!h)return no("no habit is called “"+tx+"”");
    const tg=h.target||1,v0=(d.habits||{})[h.id],v=v0===true?tg:+v0||0;d.habits={...d.habits,[h.id]:Math.min(tg,v+1)};return ok(h.name)}
@@ -734,13 +736,13 @@ function vQuick(){const t=today(),d=day(t),g=+S.set.waterGoal||8,sl=slotNow(),ms
  ${card("rose","Thought Dump",`<textarea id="f-dump" data-f="dump" placeholder="Anything and everything…" style="min-height:80px" aria-label="Thought Dump">${esc(d.dump)}</textarea><div class="between" style="margin-top:6px"><span class="small">${(d.notes||[]).length?(d.notes.length+" filed today"):"Filed thoughts go to the Mood Journal."}</span><button class="btn s" data-act="filenote">File it</button></div>`)}
  </div>`}
 const wurl=()=>"https://firestore.googleapis.com/v1/projects/"+CFG.firebase.projectId+"/databases/%28default%29/documents/"+base+"/widget/"+S.wkey+"/inbox?key="+CFG.firebase.apiKey;
-const SHORTCUTS=["Water","Meds","Habit","Breakfast","Lunch","Dinner","Snack","Going to bed","Awake","Thought","Spend","Mood"];
+const SHORTCUTS=["Water","Meds","Meals","Habit","Going to bed","Awake","Thought","Spend","Mood"];
 function qSetup(){const base=location.origin+location.pathname,L=[["water","+1 glass of water"],["meds","Took the meds due now"],["snack","Had a snack"],["bed","Going to bed"],["awake","I’m awake"],["thought","Jot a thought"],["spend","Log spending"],["mood","Roll my mood"]];
  return`<div class="panel"><h2>iPhone widget</h2>${S.mode!=="db"?`<p class="small" style="margin-top:0">Sign in to log from a widget without opening the planner.</p>`:!S.wkey?`<p class="small" style="margin-top:0">Log from your home screen without opening the planner. First, make your private widget link.</p><button class="btn s" data-act="wkey">Make my widget link</button>`
  :`<ol class="small" style="margin:0 0 10px;padding-left:20px"><li>Copy your widget link.</li><li>On your iPhone, tap a shortcut below to add it, and paste the link when it asks.</li><li>Long-press the home screen › <strong>Edit › Add Widget › Shortcuts</strong>, and put your shortcuts in it.</li></ol>
  <div class="qrow" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn s" data-act="copyurl" data-u="${esc(wurl())}">Copy my widget link</button>${S.wask?`<span class="small">Shortcuts using the old link will stop working.</span><button class="btn s" data-act="wkey">Replace it</button><button class="btn s g" data-act="wno">Keep it</button>`:`<button class="btn s g" data-act="wask">Replace link</button>`}</div>
  <p class="small">Keep this link private: anyone who has it can add entries, but can’t read your planner.</p>
- <div style="display:flex;flex-wrap:wrap;gap:8px">${SHORTCUTS.map(n=>`<a class="btn s g" href="shortcuts/${encodeURIComponent(n)}.shortcut?v=3">${n}</a>`).join("")}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px">${SHORTCUTS.map(n=>`<a class="btn s g" href="shortcuts/${encodeURIComponent(n)}.shortcut?v=4">${n}</a>`).join("")}</div>
  <p class="small">Entries wait safely and appear the next time the planner is open.</p>`}
  <details style="margin-top:12px"><summary>Links that open the planner instead</summary>${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</details></div>`}
 
