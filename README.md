@@ -77,6 +77,12 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 
   Entries wait in a private inbox and are filed under the time you tapped, the next time the planner is open. The link can add entries but can't read anything. **Replace link** turns off the old one.
 
+### Bookshelf
+
+- Keeps all your book lists, including the **Immediate reading list** from Extracurriculars, with the formats you own of each book.
+- The **Physical Wheel** draws from unread paperbacks and hardbacks, and the **Digital Wheel** from unread e-books, PDFs and audiobooks. A book you own both ways is on both.
+- **Add several at once** takes one book per line, as `Title - Author`.
+
 ### Good to know
 
 - **Calendar sign-in:** Google's calendar permission lasts about an hour. When it runs out, the app tries to renew it. If your browser blocks that, a **Connect Google Calendar** button appears: one tap reconnects.
