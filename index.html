@@ -769,12 +769,12 @@ function qSetup(){const base=location.origin+location.pathname,L=[["water","+1 g
  <details style="margin-top:12px"><summary>Links that open the planner instead</summary>${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</details></div>`}
 
 /* ---------- Bookshelf: book lists, formats owned, and two wheels ---------- */
-const FMT={paper:["Paperback","physical"],hard:["Hardback","physical"],ebook:["E-book","digital"],audio:["Audiobook","digital"]};
-/* PDFs count as e-books */
-const fm=i=>[...new Set((i.fmt||[]).map(f=>f==="pdf"?"ebook":f))].filter(f=>FMT[f]);
+const FMT={paper:["Paperback","physical"],ebook:["E-book","digital"],audio:["Audiobook","digital"]};
+/* older entries: PDF counts as e-book, hardback as paperback */
+const fm=i=>[...new Set((i.fmt||[]).map(f=>f==="pdf"?"ebook":f==="hard"?"paper":f))].filter(f=>FMT[f]);
 /* one-time correction, December 2026: PDF becomes E-book, and everything on the Immediate reading list is owned as a physical copy and an audiobook */
 function bookFix(set){const f=set.fun&&Array.isArray(set.fun.lists)?clean(set.fun):null;if(f)f.lists.filter(isBookList).forEach(l=>l.items.forEach(i=>{const x=fm(i);
-  if(l.id==="books"){if(!x.includes("paper")&&!x.includes("hard"))x.unshift("paper");if(!x.includes("audio"))x.push("audio")}i.fmt=x}));return{...(f?{fun:f}:{}),bookFix:1}}
+  if(l.id==="books"){if(!x.includes("paper"))x.unshift("paper");if(!x.includes("audio"))x.push("audio")}i.fmt=x}));return{...(f?{fun:f}:{}),bookFix:1}}
 let fixing=false;
 async function fixBooks(){if(fixing||S.set.bookFix||S.mode!=="db"||pending.has("settings"))return;fixing=true;
  try{const ref=FB.doc(fs,fpath("settings"));await FB.runTransaction(fs,async tx=>{const s=await tx.get(ref);if(s.exists()&&!s.data().bookFix)tx.update(ref,bookFix(s.data()))})}catch(e){console.error(e)}fixing=false}
@@ -783,6 +783,8 @@ const isBookList=l=>l.id==="books"||l.kind==="books";
 const bookLists=()=>funLists().filter(isBookList);
 const findBook=id=>{for(const l of bookLists()){const i=l.items.find(x=>x.id===id);if(i)return i}};
 const owns=(i,k)=>fm(i).some(f=>f===k||FMT[f][1]===k);
+/* "Old title => New title - Author" swaps a book in place */
+const SWAP=/^(.*\S)\s*(?:=>|→)\s*(\S.*)$/,plain=t=>t.toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();
 const bkey=i=>(i.text+"|"+(i.author||"")).toLowerCase();
 const picked=f=>[...f.querySelectorAll("input[name=fmt]:checked")].map(x=>x.value);
 const WCOL=["#7A1F3D","#4B3563","#3F5A3B","#8A6420","#93405F","#33506B"];
@@ -835,7 +837,7 @@ function vBooks(){const L=bookLists(),all=L.flatMap(l=>l.items),n=all.filter(i=>
  const h=`<header class="top"><div class="tl"><div><h1>Bookshelf</h1><div class="sub">${all.length-n} to read · ${n} finished</div></div>${icon("book","width:34px;height:34px")}</div></header>
  ${wheelCard()}<div class="scrolls">${L.map(scrollHtml).join("")}</div>
  <div class="panel scrolls"><h2>Start a new scroll</h2><form class="add" data-form="booklist" style="margin:0"><input name="name" placeholder="Name of the list, e.g. Classics" aria-label="New book list name" required autocomplete="off"><button class="btn">Make scroll</button></form>
- <details style="margin-top:12px;border:0"><summary>Add several books at once</summary><form class="add" data-form="bulk"><textarea name="t" required style="min-height:120px;flex:1 1 100%" aria-label="Books, one per line" placeholder="One per line: Title - Author"></textarea><select name="list" aria-label="List">${L.map(l=>`<option value="${l.id}" ${l.id===S.blist?"selected":""}>${esc(l.name)}</option>`).join("")}</select><input name="newlist" placeholder="or a new list’s name" aria-label="Or put them on a new list, named" autocomplete="off">${fmtBoxes()}<button class="btn">Add all</button></form></details></div>`;
+ <details style="margin-top:12px;border:0"><summary>Add or swap several books at once</summary><p class="small" style="margin:4px 0 0">To swap a book, write <strong>Old title =&gt; New title - Author</strong>. It keeps its place and formats.</p><form class="add" data-form="bulk"><textarea name="t" required style="min-height:120px;flex:1 1 100%" aria-label="Books, one per line" placeholder="One per line: Title - Author"></textarea><select name="list" aria-label="List">${L.map(l=>`<option value="${l.id}" ${l.id===S.blist?"selected":""}>${esc(l.name)}</option>`).join("")}</select><input name="newlist" placeholder="or a new list’s name" aria-label="Or put them on a new list, named" autocomplete="off">${fmtBoxes()}<button class="btn">Update list</button></form></details></div>`;
  S.bjust=null;return h}
 
 /* ---------- actions ---------- */
@@ -943,10 +945,15 @@ const FORM={
  research:f=>{const t=f.t.value.trim();if(!t)return;S.set.research=[...(S.set.research||[]),{id:nid(),kind:S.rtab||"question",text:t,link:f.link?f.link.value.trim():"",done:false}];saveSet()},
  funitem:f=>{const l=funLists().find(x=>x.id===f.dataset.l),t=f.t.value.trim();if(l&&t){l.items.push({id:nid(),text:t,done:false});saveFun()}},
  book:f=>{const l=bookLists().find(x=>x.id===f.list.value),t=f.t.value.trim();if(!l||!t)return;l.items.push({id:nid(),text:t,author:f.author.value.trim(),fmt:picked(f),done:false});S.blist=l.id;saveFun()},
- bulk:f=>{const nn=f.newlist.value.trim();if(!f.t.value.trim())return;let l=nn?bookLists().find(x=>x.name.toLowerCase()===nn.toLowerCase()):bookLists().find(x=>x.id===f.list.value);
-  if(nn&&!l){l={id:nid(),name:nn,kind:"books",items:[]};funLists().push(l)}if(!l)return;const have=new Set(l.items.map(bkey)),fmt=picked(f);let n=0,skip=0;
-  f.t.value.split("\n").map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^(.*\S)\s+[-–—]\s+(\S.*)$/),i={id:nid()+n,text:m?m[1]:x,author:m?m[2]:"",fmt:[...fmt],done:false};if(have.has(bkey(i))){skip++;return}have.add(bkey(i));l.items.push(i);n++});
-  S.blist=l.id;S.bopen.add(l.id);saveFun();toast("Added "+n+" book"+(n===1?"":"s")+(skip?", skipped "+skip+" already on that list":"")+".")},
+ bulk:f=>{const nn=f.newlist.value.trim(),rows=f.t.value.split("\n").map(x=>x.trim()).filter(Boolean),swaps=rows.filter(x=>SWAP.test(x)),adds=rows.filter(x=>!SWAP.test(x));if(!rows.length)return;
+  let l=nn?bookLists().find(x=>x.name.toLowerCase()===nn.toLowerCase()):bookLists().find(x=>x.id===f.list.value);
+  if(nn&&!l&&adds.length){l={id:nid(),name:nn,kind:"books",items:[]};funLists().push(l)}if(!l)return toast("There’s no list called “"+nn+"”.");
+  const have=new Set(l.items.map(bkey)),fmt=picked(f);let n=0,skip=0,sw=0;const lost=[],book=x=>{const m=x.match(/^(.*\S)\s+[-–—]\s+(\S.*)$/);return{id:nid()+n+"_"+sw,text:m?m[1]:x,author:m?m[2]:""}};
+  swaps.forEach(x=>{const[,a,b]=x.match(SWAP),i=l.items.findIndex(y=>plain(y.text)===plain(a));if(i<0){lost.push(a);return}const nw=book(b);
+   if(l.items.some(y=>plain(y.text)===plain(nw.text)))l.items.splice(i,1);else l.items[i]={...nw,fmt:fm(l.items[i]),done:false};sw++});
+  adds.forEach(x=>{const i={...book(x),fmt:[...fmt],done:false};if(have.has(bkey(i))){skip++;return}have.add(bkey(i));l.items.push(i);n++});
+  S.blist=l.id;S.bopen.add(l.id);saveFun();
+  toast([sw?"Swapped "+sw+" book"+(sw===1?"":"s"):"",adds.length?"Added "+n+" book"+(n===1?"":"s")+(skip?", skipped "+skip+" already on that list":""):"",lost.length?"Couldn’t find "+lost.length+" on that list: "+lost.slice(0,2).join(", ")+(lost.length>2?" and more":""):""].filter(Boolean).join(". ")+".")},
  booklist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,kind:"books",items:[]};funLists().push(l);S.blist=S.bjust=l.id;S.bopen.add(l.id);saveFun()},
  funlist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
  future:f=>{S.set.future=[...(S.set.future||[]),{id:nid(),text:f.t.value.trim(),when:f.when.value.trim()}];saveSet()},

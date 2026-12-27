@@ -82,7 +82,7 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 - Keeps all your book lists, including the **Immediate reading list** from Extracurriculars, with the formats you own of each book.
 - Each list is a scroll: closed, it shows only its title; tap it to open it.
 - The **Wheel of Next Reads** draws an unread book from the list and format you choose.
-- **Add several at once** takes one book per line, as `Title - Author`.
+- **Add or swap several books at once** takes one book per line, as `Title - Author`. A line like `Old title => New title - Author` swaps a book in place.
 
 ### Good to know
 
