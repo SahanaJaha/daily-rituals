@@ -80,7 +80,8 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 ### Bookshelf
 
 - Keeps all your book lists, including the **Immediate reading list** from Extracurriculars, with the formats you own of each book.
-- The **Physical Wheel** draws from unread paperbacks and hardbacks, and the **Digital Wheel** from unread e-books, PDFs and audiobooks. A book you own both ways is on both.
+- Each list is a scroll: closed, it shows only its title; tap it to open it.
+- The **Wheel of Next Reads** draws an unread book from the list and format you choose.
 - **Add several at once** takes one book per line, as `Title - Author`.
 
 ### Good to know

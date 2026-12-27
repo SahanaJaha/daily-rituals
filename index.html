@@ -143,9 +143,24 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:10px;
 .bat{width:62px;height:31px;color:var(--char)}
 .wheel{position:relative;width:min(100%,340px);margin:4px auto 12px;padding-right:16px}.wheel svg{display:block;width:100%;height:auto;border-radius:50%;will-change:transform}
 .wheel::after{content:"";position:absolute;right:0;top:50%;margin-top:-13px;border:13px solid transparent;border-right:24px solid var(--acc);border-left:0}
+.scrolls{max-width:860px;margin:0 auto 22px}
+.scroll{--card:#EFE0BF;--bg:#F8EED6;--ink:#33221A;--muted:#6A5341;--line:#C6AC7C;--acc:#7A1F3D;--accInk:#FBF7F0;color-scheme:light;color:var(--ink);margin:0 0 18px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
+html.dark .scroll{--card:#DECBA3;--bg:#EADBB9;--line:#B79C6B;--muted:#5E4837}
+.scroll h2{margin:0;font:inherit}
+.roll{position:relative;z-index:1;display:block;width:calc(100% - 28px);margin:0 14px;border:0;cursor:pointer;color:var(--ink);background:linear-gradient(#B8955C,#F3E3BD 26%,#E6D0A0 62%,#A27E47);min-height:62px;padding:8px 44px;text-align:center;border-radius:4px;font:700 23px/1.2 'Cormorant Garamond',serif;letter-spacing:.02em;overflow-wrap:anywhere}
+.roll::before,.roll::after{content:"";position:absolute;top:7px;bottom:7px;width:14px;background:linear-gradient(#5A1730,#A8425F 32%,#7A1F3D 62%,#3B0D1D)}
+.roll::before{left:-14px;border-radius:9px 0 0 9px}.roll::after{right:-14px;border-radius:0 9px 9px 0}
+.roll.end{min-height:36px;padding:4px 44px;font:italic 16px 'EB Garamond',serif}
+.roll:focus-visible{outline:3px solid #E3A33B;outline-offset:3px}
+.sheet{display:grid;grid-template-rows:1fr;margin:-5px 26px;background:linear-gradient(90deg,rgba(120,84,36,.28),transparent 5%,transparent 95%,rgba(120,84,36,.28)),var(--card)}
+.sheet>div{overflow:hidden;padding:22px 24px 24px;min-width:0}
+.unfurl .sheet{animation:unfurl .55s ease-out}@keyframes unfurl{from{grid-template-rows:0fr}to{grid-template-rows:1fr}}
+@media(max-width:760px){.sheet{margin:-5px 18px}.sheet>div{padding:20px 12px 22px}.roll{padding:8px 20px;font-size:21px}}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.picks label{flex:1 1 150px;display:flex;flex-direction:column;gap:4px}.picks .fld{flex:none;width:100%}
+.wbox{max-width:460px;margin:0 auto 22px}
 .wres{min-height:64px;text-align:center}.wres b{display:block;font:700 24px/1.2 'Cormorant Garamond',serif}
 .book{border-bottom:1px dashed var(--line);padding:4px 0}.book:last-child{border-bottom:0}.book .row{border:0}.book .fm{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 6px 30px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.fmts{border:0;padding:0;margin:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 16px}.fmts label{display:flex;align-items:center;gap:6px;min-height:40px}.fmts input{width:20px!important;height:20px;min-height:0!important;flex:none!important;accent-color:var(--acc)}
+.fmts{border:0;padding:0;margin:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 16px}.fmts label{display:flex;align-items:center;gap:6px;min-height:40px}.fmts input{width:20px!important;height:20px;min-height:0!important;flex:none!important;accent-color:var(--acc)}
 .qk .qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qk .big2{min-height:56px;font-size:18px;flex:1 1 140px}
 .qk .qlbl{flex:0 0 100%;font-weight:600;margin-top:6px}.qk .qlbl:first-child{margin-top:0}
 .qhint{font-size:12px;color:var(--muted)}
@@ -167,7 +182,7 @@ main{padding-bottom:110px}
 .mc{min-height:58px}.mc .t{display:none}
 .top .bat{display:none}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -309,7 +324,7 @@ function onDays(snap){const next={};snap.docs.forEach(d=>{const v=d.data();if(v&
 function subscribe(){const err=e=>{console.error(e);setSync("err")};unsubs.forEach(u=>u());
  const coll=(c,p,key)=>FB.onSnapshot(FB.collection(fs,base+"/"+c),s=>{const keep=S[key].filter(x=>pending.has(p+"/"+x.id));
   S[key]=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!keep.some(k=>k.id===x.id)).concat(keep);render()},err);
- unsubs=[FB.onSnapshot(FB.doc(fs,base+"/meta/settings"),s=>{if(pending.has("settings"))return;S.set={...defSet(),...(s.exists()?s.data():{})};theme();render()},err),
+ unsubs=[FB.onSnapshot(FB.doc(fs,base+"/meta/settings"),s=>{if(pending.has("settings"))return;S.set={...defSet(),...(s.exists()?s.data():{})};theme();render();if(s.exists())fixBooks()},err),
   FB.onSnapshot(FB.query(FB.collection(fs,base+"/days"),FB.orderBy("date","desc"),FB.limit(200)),onDays,err),
   coll("masters","lists/masters","masters"),coll("events","lists/events","events"),
   FB.onSnapshot(FB.doc(fs,base+"/meta/widget"),s=>{const k=s.exists()?s.data().key:"";if(k===S.wkey)return;S.wkey=k;watchInbox();render()},err),()=>{inboxOff();S.wkey=""}];setSync("ok")}
@@ -351,6 +366,7 @@ function applyLog(o,D,a,now,set){const d=D[a],at=hm(now),tx=String(o.text||"").t
  return no("an entry I didn’t recognise")}
 function loadLocal(){S.set={...defSet(),...(LS.get("settings")||{})};S.days={};
  LS.keys("day-").forEach(k=>{const v=LS.get(k);if(v&&v.date)S.days[v.date]={...blankDay(v.date),...v}});
+ if(LS.get("settings")&&!S.set.bookFix){Object.assign(S.set,bookFix(S.set));LS.set("settings",S.set)}
  S.masters=LS.keys("lists/masters/").map(k=>({...LS.get(k),id:k.split("/").pop()}));
  S.events=LS.keys("lists/events/").map(k=>({...LS.get(k),id:k.split("/").pop()}))}
 const configured=()=>!!(CFG.firebase&&CFG.firebase.apiKey&&!/PASTE/.test(CFG.firebase.apiKey));
@@ -550,7 +566,7 @@ coursework(){const m=perm("coursework","Coursework");return mlist(m,m.items.filt
 projects(){const m=perm("projects","Projects");return mlist(m,m.items.filter(i=>i.done).length)},
 learning(){const m=perm("learning","Extra learning");return mlist(m,m.items.filter(i=>i.done).length)},
 movies(){return flist(funLists().find(x=>x.id==="movies"))},
-reading(){return flist(funLists().find(x=>x.id==="books"))+`<p class="small" style="margin:10px 0 0"><a href="#books">Open the Bookshelf</a> for formats and the wheels.</p>`},
+reading(){return flist(funLists().find(x=>x.id==="books"))+`<p class="small" style="margin:10px 0 0"><a href="#books">Open the Bookshelf</a> for formats and the wheel.</p>`},
 fun(){const lists=funLists().filter(x=>x.id!=="movies"&&!isBookList(x)),l=lists.find(x=>x.id===S.ftab)||lists[0];
  return`${lists.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${lists.map(x=>`<button class="pill" data-act="ftab" data-id="${x.id}" aria-pressed="${x.id===l.id}">${esc(x.name)} (${x.items.filter(i=>!i.done).length})</button>`).join("")}</div>`:l?`<p class="small" style="margin:0 0 6px;font-weight:600">${esc(l.name)}</p>`:""}
  ${l?flist(l):`<p class="empty">Make lists for anything else: places to visit, games to play, recipes to try.</p>`}
@@ -753,56 +769,74 @@ function qSetup(){const base=location.origin+location.pathname,L=[["water","+1 g
  <details style="margin-top:12px"><summary>Links that open the planner instead</summary>${L.map(([k,l])=>{const u=base+"#quick/"+k;return`<div class="row"><span class="grow">${l}<br><span class="small" style="user-select:all;word-break:break-all">${esc(u)}</span></span><button class="btn s g" data-act="copyurl" data-u="${esc(u)}">Copy</button></div>`}).join("")}</details></div>`}
 
 /* ---------- Bookshelf: book lists, formats owned, and two wheels ---------- */
-const FMT={paper:["Paperback","physical"],hard:["Hardback","physical"],ebook:["E-book","digital"],pdf:["PDF","digital"],audio:["Audiobook","digital"]};
+const FMT={paper:["Paperback","physical"],hard:["Hardback","physical"],ebook:["E-book","digital"],audio:["Audiobook","digital"]};
+/* PDFs count as e-books */
+const fm=i=>[...new Set((i.fmt||[]).map(f=>f==="pdf"?"ebook":f))].filter(f=>FMT[f]);
+/* one-time correction, December 2026: PDF becomes E-book, and everything on the Immediate reading list is owned as a physical copy and an audiobook */
+function bookFix(set){const f=set.fun&&Array.isArray(set.fun.lists)?clean(set.fun):null;if(f)f.lists.filter(isBookList).forEach(l=>l.items.forEach(i=>{const x=fm(i);
+  if(l.id==="books"){if(!x.includes("paper")&&!x.includes("hard"))x.unshift("paper");if(!x.includes("audio"))x.push("audio")}i.fmt=x}));return{...(f?{fun:f}:{}),bookFix:1}}
+let fixing=false;
+async function fixBooks(){if(fixing||S.set.bookFix||S.mode!=="db"||pending.has("settings"))return;fixing=true;
+ try{const ref=FB.doc(fs,fpath("settings"));await FB.runTransaction(fs,async tx=>{const s=await tx.get(ref);if(s.exists()&&!s.data().bookFix)tx.update(ref,bookFix(s.data()))})}catch(e){console.error(e)}fixing=false}
+S.bopen=new Set();S.bshow={};S.wpick=LS.get("wheel")||{src:"",fmt:""};
 const isBookList=l=>l.id==="books"||l.kind==="books";
 const bookLists=()=>funLists().filter(isBookList);
 const findBook=id=>{for(const l of bookLists()){const i=l.items.find(x=>x.id===id);if(i)return i}};
-const owns=(i,k)=>(i.fmt||[]).some(f=>FMT[f]&&FMT[f][1]===k);
+const owns=(i,k)=>fm(i).some(f=>f===k||FMT[f][1]===k);
 const bkey=i=>(i.text+"|"+(i.author||"")).toLowerCase();
 const picked=f=>[...f.querySelectorAll("input[name=fmt]:checked")].map(x=>x.value);
 const WCOL=["#7A1F3D","#4B3563","#3F5A3B","#8A6420","#93405F","#33506B"];
 const WMAX=16;
-function wheelPool(k){const seen=new Set();return bookLists().filter(l=>!S.wsrc||l.id===S.wsrc).flatMap(l=>l.items).filter(i=>!i.done&&owns(i,k)&&!seen.has(bkey(i))&&seen.add(bkey(i)))}
+const WF=[["","Any format"],["physical","Physical"],["digital","Digital"],["ebook","E-book only"],["audio","Audiobook only"]];
+function wheelPool(){const p=S.wpick,seen=new Set();return bookLists().filter(l=>!p.src||l.id===p.src).flatMap(l=>l.items).filter(i=>!i.done&&(!p.fmt||owns(i,p.fmt))&&!seen.has(bkey(i))&&seen.add(bkey(i)))}
+const pickId=()=>(S.set.bookPick||{}).last;
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-S.wh={};
-function wheelState(k,pool){const sig=pool.map(i=>i.id).join(),w=S.wh[k];if(w&&w.sig===sig)return w;const ids=pool.slice(0,WMAX).map(i=>i.id),pk=(S.set.bookPick||{})[k];
- if(pk&&!ids.includes(pk)&&pool.some(i=>i.id===pk))ids[ids.length-1]=pk;return S.wh[k]={sig,ids,rot:ids.includes(pk)?-ids.indexOf(pk)*360/ids.length:0}}
-function wheelSvg(k,ids,rot){const n=ids.length,a=360/n,pt=d=>{const r=d*Math.PI/180;return(150+146*Math.cos(r)).toFixed(2)+" "+(150+146*Math.sin(r)).toFixed(2)},fs=n>12?11:n>7?13:15,mx=n>12?20:n>7?17:15;
- return`<svg id="wg-${k}" viewBox="0 0 300 300" style="transform:rotate(${rot}deg)" aria-hidden="true">${ids.map((id,i)=>{const b=findBook(id),t=b?b.text:"",m=i*a,c=WCOL[i===n-1&&n%WCOL.length===1?2:i%WCOL.length];
+S.wh=null;
+function wheelState(pool){const sig=pool.map(i=>i.id).join(),w=S.wh;if(w&&w.sig===sig)return w;const ids=pool.slice(0,WMAX).map(i=>i.id),pk=pickId();
+ if(pk&&!ids.includes(pk)&&pool.some(i=>i.id===pk))ids[ids.length-1]=pk;return S.wh={sig,ids,rot:ids.includes(pk)?-ids.indexOf(pk)*360/ids.length:0}}
+function wheelSvg(ids,rot){const n=ids.length,a=360/n,pt=d=>{const r=d*Math.PI/180;return(150+146*Math.cos(r)).toFixed(2)+" "+(150+146*Math.sin(r)).toFixed(2)},fs=n>12?11:n>7?13:15,mx=n>12?20:n>7?17:15;
+ return`<svg id="wg" viewBox="0 0 300 300" style="transform:rotate(${rot}deg)" aria-hidden="true">${ids.map((id,i)=>{const b=findBook(id),t=b?b.text:"",m=i*a,c=WCOL[i===n-1&&n%WCOL.length===1?2:i%WCOL.length];
   return`${n===1?`<circle cx="150" cy="150" r="146" fill="${c}"/>`:`<path d="M150 150L${pt(m-a/2)}A146 146 0 0 1 ${pt(m+a/2)}Z" fill="${c}" stroke="#E9DDE3" stroke-width="1.5"/>`}<text x="286" y="150" transform="rotate(${m} 150 150)" text-anchor="end" dominant-baseline="central" fill="#fff" style="font:500 ${fs}px 'EB Garamond',serif">${esc(t.length>mx?t.slice(0,mx-1).trim()+"…":t)}</text>`}).join("")}<circle cx="150" cy="150" r="17" fill="#1E151B" stroke="#C9A24B" stroke-width="2"/></svg>`}
-function wheelRes(k){const b=findBook((S.set.bookPick||{})[k]);if(!b||b.done)return`<span class="small">Give it a spin to choose your next read.</span>`;return`<span class="small">Your next read</span><b>${esc(b.text)}</b>${b.author?`<span class="small">${esc(b.author)}</span>`:""}`}
-function wheelCard(k,title,c){const pool=wheelPool(k),w=pool.length?wheelState(k,pool):null;
- return`<section class="card t-${c}"><h2 class="hd"><span>${title}</span></h2><div class="bd">${w?`<div class="wheel">${wheelSvg(k,w.ids,w.rot)}</div><div class="wres" id="wres-${k}" role="status">${S.spinning===k?`<span class="small">Spinning…</span>`:wheelRes(k)}</div>
- <div style="text-align:center"><button class="btn" id="spin-${k}" data-act="spin" data-k="${k}" ${S.spinning?"disabled":""}>Spin for a ${k} book</button></div>
+function wheelRes(pool){const b=pool.find(i=>i.id===pickId());return b?`<span class="small">Your next read</span><b>${esc(b.text)}</b>${b.author?`<span class="small">${esc(b.author)}</span>`:""}`:`<span class="small">Give it a spin to choose your next read.</span>`}
+function wheelCard(){const L=bookLists();if(S.wpick.src&&!L.some(l=>l.id===S.wpick.src))S.wpick={...S.wpick,src:""};
+ const p=S.wpick,pool=wheelPool(),w=pool.length?wheelState(pool):null,dis=S.spinning?"disabled":"",opt=(v,n,c)=>`<option value="${v}" ${v===c?"selected":""}>${esc(n)}</option>`;
+ return`<section class="card t-rose wbox"><h2 class="hd"><span>Wheel of Next Reads</span></h2><div class="bd"><div class="picks"><label class="small">From which list?<select class="fld" id="w-src" data-wpick="src" ${dis}>${opt("","All my lists",p.src)}${L.map(l=>opt(l.id,l.name,p.src)).join("")}</select></label><label class="small">In which format?<select class="fld" id="w-fmt" data-wpick="fmt" ${dis}>${WF.map(([v,n])=>opt(v,n,p.fmt)).join("")}</select></label></div>
+ ${w?`<div class="wheel">${wheelSvg(w.ids,w.rot)}</div><div class="wres" id="wres" role="status">${S.spinning?`<span class="small">Spinning…</span>`:wheelRes(pool)}</div>
+ <div style="text-align:center"><button class="btn" id="spin" data-act="spin" ${dis}>Spin the wheel</button></div>
  <p class="small" style="text-align:center;margin:8px 0 0">${pool.length} unread book${pool.length===1?"":"s"} in the draw${pool.length>WMAX?`. The wheel shows ${WMAX} at a time, but every book has an equal chance`:""}.</p>`
- :`<p class="empty">No unread ${k} books ${S.wsrc?"on this list":"yet"}. Mark a book as ${k==="physical"?"Paperback or Hardback":"E-book, PDF or Audiobook"} and it joins this wheel.</p>`}</div></section>`}
-function spin(k){if(S.spinning)return;const pool=wheelPool(k);if(!pool.length)return;const w=wheelState(k,pool),win=pool[Math.floor(Math.random()*pool.length)];
+ :`<p class="empty">No unread books match that choice. Try another list or format.</p>`}</div></section>`}
+function spin(){if(S.spinning)return;const pool=wheelPool();if(!pool.length)return;const w=wheelState(pool),win=pool[Math.floor(Math.random()*pool.length)];
  if(pool.length>WMAX)w.ids=shuf([win,...shuf(pool.filter(i=>i!==win)).slice(0,WMAX-1)]).map(i=>i.id);
  const a=360/w.ids.length,m=w.ids.indexOf(win.id)*a,still=matchMedia("(prefers-reduced-motion: reduce)").matches,ms=still?0:4200;
- const from=w.rot,to=from+(still?0:1800)+((-m-from)%360+360)%360+(w.ids.length>1?(Math.random()-.5)*a*.7:0);S.spinning=k;
- setTimeout(()=>{w.rot=to;const el=$("#wg-"+k);if(el){el.getBoundingClientRect();el.style.transition="transform "+ms+"ms cubic-bezier(.12,.7,.1,1)";el.style.transform="rotate("+to+"deg)"}},30);
- setTimeout(()=>{S.spinning=null;w.rot=to%360;S.set.bookPick={...(S.set.bookPick||{}),[k]:win.id};saveSet();
+ const from=w.rot,to=from+(still?0:1800)+((-m-from)%360+360)%360+(w.ids.length>1?(Math.random()-.5)*a*.7:0);S.spinning=true;
+ setTimeout(()=>{w.rot=to;const el=$("#wg");if(el){el.getBoundingClientRect();el.style.transition="transform "+ms+"ms cubic-bezier(.12,.7,.1,1)";el.style.transform="rotate("+to+"deg)"}},30);
+ setTimeout(()=>{S.spinning=false;w.rot=to%360;S.set.bookPick={last:win.id};saveSet();
   if(route()!=="books")return;if(!typing()){render(true);return}
-  S.dirty=true;const r=$("#wres-"+k);if(r)r.innerHTML=wheelRes(k);["physical","digital"].forEach(x=>{const b=$("#spin-"+x);if(b)b.disabled=false})},ms+120)}
+  S.dirty=true;const r=$("#wres");if(r)r.innerHTML=wheelRes(pool);["#spin","#w-src","#w-fmt"].forEach(x=>{const b=$(x);if(b)b.disabled=false})},ms+120)}
 const fmtBoxes=()=>`<fieldset class="fmts"><legend class="small">Formats I have (leave empty if you don’t own it yet)</legend>${Object.entries(FMT).map(([k,[l]])=>`<label><input type="checkbox" name="fmt" value="${k}"> ${l}</label>`).join("")}</fieldset>`;
-function bookRow(i,l,showList){const f=(i.fmt||[]).filter(x=>FMT[x]),ed=S.bedit===i.id;
+function bookRow(i,l){const f=fm(i),ed=S.bedit===i.id;
  return`<div class="book"><div class="row"><input type="checkbox" id="bk-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="bk-${i.id}" class="${i.done?"done":""}">${esc(i.text)}${i.author?` <span class="small">${esc(i.author)}</span>`:""}</label><button class="btn s g" data-act="bedit" data-id="${i.id}" aria-expanded="${ed}" aria-label="${ed?"Close":"Edit"} ${esc(i.text)}">${ed?"Done":"Edit"}</button></div>
- <div class="fm">${ed?Object.entries(FMT).map(([k,[n]])=>`<button class="pill" data-act="bfm" data-id="${i.id}" data-k="${k}" aria-pressed="${f.includes(k)}">${n}</button>`).join(""):(f.length?f.map(x=>`<span class="pill" style="color:var(--ink);background:var(--${FMT[x][1]==="physical"?"rose":"lav"})">${FMT[x][0]}</span>`).join(""):`<span class="small">Not owned yet</span>`)+(showList?`<span class="small" style="margin-left:4px">${esc(l.name)}</span>`:"")}</div>
+ <div class="fm">${ed?Object.entries(FMT).map(([k,[n]])=>`<button class="pill" data-act="bfm" data-id="${i.id}" data-k="${k}" aria-pressed="${f.includes(k)}">${n}</button>`).join(""):`<span class="small" style="font-style:italic">${f.length?f.map(x=>FMT[x][0]).join(" · "):"Not owned yet"}</span>`}</div>
  ${ed?`<div class="add" style="margin:0 0 10px;padding-left:30px"><input value="${esc(i.text)}" data-bf="text" data-id="${i.id}" aria-label="Title"><input value="${esc(i.author||"")}" data-bf="author" data-id="${i.id}" placeholder="Author" aria-label="Author"><select data-bmove="${i.id}" aria-label="List">${bookLists().map(x=>`<option value="${x.id}" ${x.id===l.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
  ${S.bdelAsk===i.id?`<span class="small" style="align-self:center">Delete this book?</span><button class="btn s" data-act="bdel" data-id="${i.id}">Delete</button><button class="btn s g" data-act="bdelno">Keep it</button>`:`<button class="btn s g" data-act="bdelask" data-id="${i.id}">Delete</button>`}</div>`:""}</div>`}
-function vBooks(){const L=bookLists(),cur=L.find(x=>x.id===S.btab),all=L.flatMap(l=>l.items.map(i=>({i,l}))),fk=S.bfmt||"all";if(S.wsrc&&!L.some(l=>l.id===S.wsrc))S.wsrc="";
- const F={all:["All",()=>true],physical:["Physical",i=>owns(i,"physical")],digital:["Digital",i=>owns(i,"digital")],both:["Both",i=>owns(i,"physical")&&owns(i,"digital")],none:["Not owned yet",i=>!(i.fmt||[]).length]};
- const inList=all.filter(x=>!cur||x.l===cur),show=inList.filter(x=>F[fk][1](x.i)).sort((a,b)=>(a.i.done?1:0)-(b.i.done?1:0));
- const lsel=`<select name="list" aria-label="List">${L.map(l=>`<option value="${l.id}" ${l.id===(cur?cur.id:S.blist)?"selected":""}>${esc(l.name)}</option>`).join("")}</select>`;
- return`<header class="top"><div class="tl"><div><h1>Bookshelf</h1><div class="sub">${all.filter(x=>!x.i.done).length} to read · ${all.filter(x=>x.i.done).length} finished</div></div>${icon("book","width:34px;height:34px")}</div>${L.length>1?`<div class="tools"><label class="small" style="display:flex;align-items:center;gap:8px">Spin from <select class="fld" data-wsrc="1"><option value="">all lists</option>${L.map(l=>`<option value="${l.id}" ${S.wsrc===l.id?"selected":""}>${esc(l.name)}</option>`).join("")}</select></label></div>`:""}</header>
- <div class="cols">${wheelCard("physical","Physical Wheel","rose")}${wheelCard("digital","Digital Wheel","lav")}</div>
- <div class="panel"><h2>Add a book</h2><form class="add" data-form="book" style="margin:0"><input id="add-book" name="t" placeholder="Title" aria-label="Title" required autocomplete="off"><input name="author" placeholder="Author (optional)" aria-label="Author" autocomplete="off">${lsel}${fmtBoxes()}<button class="btn">Add</button></form>
- <details style="margin-top:12px;border:0"><summary>Add several at once</summary><form class="add" data-form="bulk"><textarea name="t" required style="min-height:120px;flex:1 1 100%" aria-label="Books, one per line" placeholder="One per line: Title - Author"></textarea>${lsel}<input name="newlist" placeholder="or a new list’s name" aria-label="Or put them on a new list, named" autocomplete="off">${fmtBoxes()}<button class="btn">Add all</button></form></details></div>
- <div class="panel"><h2>My book lists</h2><div class="chips">${[{id:"",name:"All books",items:all.map(x=>x.i)},...L].map(l=>`<button class="pill" data-act="btab" data-id="${l.id}" aria-pressed="${(cur?cur.id:"")===l.id}">${esc(l.name)} (${l.items.filter(i=>!i.done).length})</button>`).join("")}</div>
- <div class="chips" role="group" aria-label="Show formats">${Object.entries(F).map(([k,[n,t]])=>`<button class="pill" data-act="bfmt" data-k="${k}" aria-pressed="${fk===k}">${n} (${inList.filter(x=>t(x.i)).length})</button>`).join("")}</div>
- ${show.map(x=>bookRow(x.i,x.l,!cur&&L.length>1)).join("")||`<p class="empty">${inList.length?"No books in this format.":"No books here yet."}</p>`}
- ${cur&&cur.id!=="books"?S.fdelAsk===cur.id?`<div class="banner" style="margin:12px 0 0">Delete “${esc(cur.name)}” and its ${cur.items.length} book(s)?<button class="btn s" data-act="flistyes" data-id="${cur.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:`<p style="margin:12px 0 0"><button class="btn s g" data-act="flistask" data-id="${cur.id}">Delete this list</button></p>`:""}
- <form class="add" data-form="booklist"><input name="name" placeholder="New book list, e.g. Classics" aria-label="New book list name" required autocomplete="off"><button class="btn g">Make list</button></form></div>`}
+const BSHOW=[["","All books",()=>true],["unread","To read",i=>!i.done],["physical","Physical",i=>owns(i,"physical")],["digital","Digital",i=>owns(i,"digital")],["none","Not owned yet",i=>!fm(i).length]];
+function scrollHtml(l){const o=S.bopen.has(l.id),just=S.bjust===l.id,n=l.items.filter(i=>i.done).length,sh=S.bshow[l.id]||"";
+ const roll=`<h2><button class="roll" data-act="bscroll" data-id="${l.id}" aria-expanded="${o}">${esc(l.name)}</button></h2>`;
+ if(!o)return`<section class="scroll" id="sc-${l.id}">${roll}</section>`;
+ const show=l.items.filter(BSHOW.find(x=>x[0]===sh)[2]).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+ return`<section class="scroll ${just?"unfurl":""}" id="sc-${l.id}">${roll}<div class="sheet"><div>
+ <div class="between"><span class="small">${l.items.length-n} to read · ${n} finished</span>${l.items.length?`<label class="small">Show <select class="fld" id="bs-${l.id}" data-bshow="${l.id}" style="flex:none">${BSHOW.map(([v,t])=>`<option value="${v}" ${v===sh?"selected":""}>${t}</option>`).join("")}</select></label>`:""}</div>
+ ${show.map(i=>bookRow(i,l)).join("")||`<p class="empty">${l.items.length?"No books to show here.":"This scroll is blank. Add its first book below."}</p>`}
+ <form class="add" data-form="book"><input type="hidden" name="list" value="${l.id}"><input id="add-bk-${l.id}" name="t" placeholder="Add a book" aria-label="Title of a book for ${esc(l.name)}" required autocomplete="off"><input name="author" placeholder="Author (optional)" aria-label="Author" autocomplete="off">${fmtBoxes()}<button class="btn">Add</button></form>
+ ${l.items.length?`<details style="border:0;margin-top:10px"><summary>Set a format for the whole list</summary><div class="fm" style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(FMT).map(([k,[t]])=>`<button class="pill" data-act="ball" data-l="${l.id}" data-k="${k}" aria-pressed="${l.items.every(i=>fm(i).includes(k))}">${t}</button>`).join("")}</div></details>`:""}
+ ${l.id==="books"?"":S.fdelAsk===l.id?`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px"><span>Delete “${esc(l.name)}” and its ${l.items.length} book(s)?</span><button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:`<p style="margin:12px 0 0"><button class="btn s g" data-act="flistask" data-id="${l.id}">Delete this list</button></p>`}
+ </div></div><button class="roll end" data-act="bscroll" data-id="${l.id}" data-end="1">Roll it back up</button></section>`}
+function vBooks(){const L=bookLists(),all=L.flatMap(l=>l.items),n=all.filter(i=>i.done).length;
+ const h=`<header class="top"><div class="tl"><div><h1>Bookshelf</h1><div class="sub">${all.length-n} to read · ${n} finished</div></div>${icon("book","width:34px;height:34px")}</div></header>
+ ${wheelCard()}<div class="scrolls">${L.map(scrollHtml).join("")}</div>
+ <div class="panel scrolls"><h2>Start a new scroll</h2><form class="add" data-form="booklist" style="margin:0"><input name="name" placeholder="Name of the list, e.g. Classics" aria-label="New book list name" required autocomplete="off"><button class="btn">Make scroll</button></form>
+ <details style="margin-top:12px;border:0"><summary>Add several books at once</summary><form class="add" data-form="bulk"><textarea name="t" required style="min-height:120px;flex:1 1 100%" aria-label="Books, one per line" placeholder="One per line: Title - Author"></textarea><select name="list" aria-label="List">${L.map(l=>`<option value="${l.id}" ${l.id===S.blist?"selected":""}>${esc(l.name)}</option>`).join("")}</select><input name="newlist" placeholder="or a new list’s name" aria-label="Or put them on a new list, named" autocomplete="off">${fmtBoxes()}<button class="btn">Add all</button></form></details></div>`;
+ S.bjust=null;return h}
 
 /* ---------- actions ---------- */
 const T0=()=>today();
@@ -876,12 +910,13 @@ const ACT={
  qundo:()=>{if(S.qundo)S.qundo();S.qundo=null;S.qmsg="Undone."},qclose:()=>{S.qmsg="";S.qundo=null},
  qwater:()=>quickDo("water"),qwaterless:()=>{const d=mday(T0());d.water=Math.max(0,(d.water||0)-1);saveDay(T0())},qmeds:()=>quickDo("meds"),
  copyurl:b=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied."),()=>toast("Couldn’t copy. Press and hold the link to copy it."))},
- btab:b=>{S.btab=b.dataset.id;S.fdelAsk=null},bfmt:b=>{S.bfmt=b.dataset.k},
+ bscroll:b=>{const id=b.dataset.id,o=S.bopen;S.fdelAsk=null;if(o.has(id)){o.delete(id);if(b.dataset.end)setTimeout(()=>{const e=$("#sc-"+id);if(e){e.scrollIntoView({block:"center"});const t=e.querySelector("button");if(t)t.focus({preventScroll:true})}},0)}else{o.add(id);S.bjust=id}},
+ ball:b=>{const l=bookLists().find(x=>x.id===b.dataset.l),k=b.dataset.k;if(!l||!l.items.length)return;const all=l.items.every(i=>fm(i).includes(k));l.items.forEach(i=>{i.fmt=all?fm(i).filter(x=>x!==k):[...new Set([...fm(i),k])]});saveFun();toast(all?"Removed "+FMT[k][0]+" from the whole list.":"Marked the whole list as "+FMT[k][0]+".")},
  bedit:b=>{S.bedit=S.bedit===b.dataset.id?null:b.dataset.id;S.bdelAsk=null},
- bfm:b=>{const i=findBook(b.dataset.id);if(!i)return;const f=i.fmt||[];i.fmt=f.includes(b.dataset.k)?f.filter(x=>x!==b.dataset.k):[...f,b.dataset.k];saveFun()},
+ bfm:b=>{const i=findBook(b.dataset.id);if(!i)return;const f=fm(i);i.fmt=f.includes(b.dataset.k)?f.filter(x=>x!==b.dataset.k):[...f,b.dataset.k];saveFun()},
  bdelask:b=>{S.bdelAsk=b.dataset.id},bdelno:()=>{S.bdelAsk=null},
  bdel:b=>{const l=bookLists().find(l=>l.items.some(i=>i.id===b.dataset.id));if(l){l.items=l.items.filter(i=>i.id!==b.dataset.id);saveFun()}S.bdelAsk=S.bedit=null},
- spin:b=>spin(b.dataset.k),
+ spin:()=>spin(),
  wkey:()=>{const a=crypto.getRandomValues(new Uint8Array(20)),k=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");S.wask=false;
   FB.setDoc(FB.doc(fs,base+"/meta/widget"),{key:k}).catch(e=>{console.error(e);toast("Couldn’t save the widget link.")})},
  wask:()=>{S.wask=true},wno:()=>{S.wask=false},
@@ -911,8 +946,8 @@ const FORM={
  bulk:f=>{const nn=f.newlist.value.trim();if(!f.t.value.trim())return;let l=nn?bookLists().find(x=>x.name.toLowerCase()===nn.toLowerCase()):bookLists().find(x=>x.id===f.list.value);
   if(nn&&!l){l={id:nid(),name:nn,kind:"books",items:[]};funLists().push(l)}if(!l)return;const have=new Set(l.items.map(bkey)),fmt=picked(f);let n=0,skip=0;
   f.t.value.split("\n").map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^(.*\S)\s+[-–—]\s+(\S.*)$/),i={id:nid()+n,text:m?m[1]:x,author:m?m[2]:"",fmt:[...fmt],done:false};if(have.has(bkey(i))){skip++;return}have.add(bkey(i));l.items.push(i);n++});
-  S.blist=l.id;if(nn)S.btab=l.id;saveFun();toast("Added "+n+" book"+(n===1?"":"s")+(skip?", skipped "+skip+" already on that list":"")+".")},
- booklist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,kind:"books",items:[]};funLists().push(l);S.btab=S.blist=l.id;saveFun()},
+  S.blist=l.id;S.bopen.add(l.id);saveFun();toast("Added "+n+" book"+(n===1?"":"s")+(skip?", skipped "+skip+" already on that list":"")+".")},
+ booklist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,kind:"books",items:[]};funLists().push(l);S.blist=S.bjust=l.id;S.bopen.add(l.id);saveFun()},
  funlist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
  future:f=>{S.set.future=[...(S.set.future||[]),{id:nid(),text:f.t.value.trim(),when:f.when.value.trim()}];saveSet()},
  mitem:f=>{const m=S.masters.find(m=>m.id===f.dataset.l);const t=f.t.value.trim();if(m&&t){m.items.push({id:nid(),text:t,done:false,...(f.due&&f.due.value?{due:f.due.value}:{})});saveM(m)}},
@@ -931,7 +966,8 @@ document.addEventListener("change",e=>{const el=e.target;
  if(el.dataset.htarget){const h=(S.set.habits||[]).find(x=>x.id===el.dataset.htarget);if(h){h.target=Math.max(1,Math.min(20,Math.round(+el.value)||1));S.set.habits=[...S.set.habits];saveSet();render(true)}}
  if(el.dataset.bf){const i=findBook(el.dataset.id),v=el.value.trim();if(i&&(v||el.dataset.bf!=="text")){i[el.dataset.bf]=v;saveFun();render(true)}}
  if(el.dataset.bmove){const from=bookLists().find(l=>l.items.some(i=>i.id===el.dataset.bmove)),to=bookLists().find(l=>l.id===el.value);if(from&&to&&from!==to){const i=from.items.find(i=>i.id===el.dataset.bmove);from.items=from.items.filter(x=>x!==i);to.items.push(i);saveFun();render(true);toast("Moved to "+to.name+".")}}
- if(el.dataset.wsrc){S.wsrc=el.value;render(true)}
+ if(el.dataset.wpick){S.wpick={...S.wpick,[el.dataset.wpick]:el.value};LS.set("wheel",S.wpick);render(true)}
+ if(el.dataset.bshow){S.bshow[el.dataset.bshow]=el.value;render(true)}
  if(el.dataset.sleep){const d=mday(T0());d.sleep={...(d.sleep||{}),[el.dataset.sleep]:el.value};saveDay(T0());render(true)}
  if(el.dataset.meal){const d=mday(T0());d.meals={...d.meals,[el.dataset.meal]:el.value};saveDay(T0())}
  if(el.dataset.s){const k=el.dataset.s;S.set[k]=el.type==="checkbox"?el.checked:el.type==="number"?Math.max(0,+el.value||0):el.value;saveSet();
