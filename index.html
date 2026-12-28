@@ -508,13 +508,14 @@ function rows(key,items){const sealed=day(today()).sealed;
  :`<p class="empty">${key==="tasks"?"No quests yet. What needs doing today?":"Little extras, if the day allows."}</p>`}
 function linkSel(){const ms=[...activeMasters(),perm("coursework","Coursework"),perm("projects","Projects"),perm("learning","Extra learning")];return ms.length?`<select name="l" aria-label="Also add to a master list"><option value="">Today only</option>${ms.map(m=>`<option value="${m.id}">Also on: ${esc(m.name)}</option>`).join("")}</select>`:""}
 /* one quiet line per task; everything else sits behind the dots */
-function tline(o){const open=S.tmore===o.id;return`<div class="ti"><input type="checkbox" id="${o.pre}-${o.id}" ${o.tick} ${o.done?"checked":""}><label for="${o.pre}-${o.id}" class="${o.done?"done":""}">${esc(o.text)}</label>${o.note||""}<button class="x dots" id="tm-${o.id}" data-act="tmore" data-id="${o.id}" aria-expanded="${open}" aria-label="Options for ${esc(o.text)}">⋯</button></div>${open?`<div class="tim lks">${o.menu}</div>`:""}`}
+function tline(o){const open=S.tmore===o.id;return`<div class="ti"><input type="checkbox" id="${o.pre}-${o.id}" ${o.tick} ${o.done?"checked":""}><label for="${o.pre}-${o.id}" class="${o.done?"done":""}">${esc(o.text)}${o.sub?` <span class="small">${esc(o.sub)}</span>`:""}</label>${o.note||""}<button class="x dots" id="tm-${o.id}" data-act="tmore" data-id="${o.id}" aria-expanded="${open}" aria-label="Options for ${esc(o.text)}">⋯</button></div>${open?`<div class="tim lks">${o.menu}</div>`:""}`}
 function tlist(key,items,line,form){const dn=items.filter(i=>i.done),o=S.tfold.has(key);
  return items.filter(i=>!i.done).map(line).join("")+form+(dn.length?`<button class="lk" id="tf-${key}" data-act="tfold" data-k="${key}" aria-expanded="${o}">${o?"Hide":"Show"} ${dn.length} done</button>${o?dn.map(line).join(""):""}`:"")}
 const ln=(id,ph,label,opt)=>`<input class="ln0" id="${id}" name="t" placeholder="${ph}" aria-label="${label}" required autocomplete="off"><div class="opt add">${opt||""}<button class="btn s">Add</button></div>`;
 const qline=k=>x=>tline({id:x.id,pre:"c",text:x.text,done:x.done,tick:`data-act="tick" data-k="${k}" data-id="${x.id}"`,note:x.moved?`<span class="small">tomorrow</span>`:x.star?`<span class="small hot" role="img" aria-label="Priority">★</span>`:"",
  menu:`${k==="tasks"?`<button class="lk" data-act="star" data-id="${x.id}">${x.star?"Unpin priority":"Make priority"}</button>`:""}<button class="lk" data-act="untask" data-k="${k}" data-id="${x.id}">Remove</button>${x.link?`<span class="small">On ${esc(listName(x.link.l))}</span>`:""}`});
 function openN(id){const n=a=>(a||[]).filter(i=>!i.done).length;if(id==="log")return n(day(today()).tasks);if(id==="bonus")return n(day(today()).bonus);if(id==="research")return n(S.set.research);
+ if(id==="movies"||id==="reading"){const l=funLists().find(x=>x.id===(id==="reading"?"books":id));return n(l.items)}if(id==="fun")return n((curFun()||{}).items);
  if(id==="masters"){const ms=activeMasters(),m=ms.find(x=>x.id===S.mtab)||ms[0];return m?n(m.items):0}return n(perm(id,W[id].t).items)}
 S.tfold=new Set();
 const R={
@@ -593,19 +594,19 @@ coursework(){return mlist(perm("coursework","Coursework"))},
 projects(){return mlist(perm("projects","Projects"))},
 learning(){return mlist(perm("learning","Extra learning"))},
 movies(){return flist(funLists().find(x=>x.id==="movies"))},
-reading(){return flist(funLists().find(x=>x.id==="books"))+`<p class="small" style="margin:10px 0 0"><a href="#books">Open the Bookshelf</a> for formats and the wheel.</p>`},
-fun(){const lists=funLists().filter(x=>x.id!=="movies"&&!isBookList(x)),l=lists.find(x=>x.id===S.ftab)||lists[0];
- return`${lists.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${lists.map(x=>`<button class="pill" data-act="ftab" data-id="${x.id}" aria-pressed="${x.id===l.id}">${esc(x.name)} (${x.items.filter(i=>!i.done).length})</button>`).join("")}</div>`:l?`<p class="small" style="margin:0 0 6px;font-weight:600">${esc(l.name)}</p>`:""}
- ${l?flist(l):`<p class="empty">Make lists for anything else: places to visit, games to play, recipes to try.</p>`}
- ${l&&S.fdelAsk===l.id?`<div class="banner" style="margin:10px 0 0">Delete “${esc(l.name)}” and its ${l.items.length} item(s)?<button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:l?`<p style="margin:8px 0 0"><button class="btn s g" data-act="flistask" data-id="${l.id}">Delete this list</button></p>`:""}
- <form class="add" data-form="funlist"><input name="name" placeholder="New list, e.g. Places to visit" aria-label="New list name" required autocomplete="off"><button class="btn g">Make list</button></form>`},
+reading(){return flist(funLists().find(x=>x.id==="books"))+`<div><a class="lk" href="#books">Open the Bookshelf</a></div>`},
+fun(){const lists=moreLists(),l=curFun();
+ return`${lists.length>1?`<div class="lks">${lists.map(x=>`<button class="lk" data-act="ftab" data-id="${x.id}" aria-pressed="${x.id===l.id}">${esc(x.name)}</button>`).join("")}</div>`:l?`<span class="small">${esc(l.name)}</span>`:""}
+ ${l?flist(l):""}
+ ${l&&S.fdelAsk===l.id?`<div class="lks"><span class="small">Delete “${esc(l.name)}” and its ${l.items.length} item(s)?</span><button class="lk" style="color:var(--acc)" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="lk" data-act="flistno">Keep it</button></div>`:l?`<div><button class="lk" data-act="flistask" data-id="${l.id}">Delete this list</button></div>`:""}
+ <form class="ln" data-form="funlist">${ln("add-funlist","Start a new list","New list name")}</form>`},
 cal(){return`${legend()}${week(wkStart(pdate(today())),true)}<p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`}
 };
 function funLists(){if(!S.set.fun||!Array.isArray(S.set.fun.lists))S.set.fun=defSet().fun;const L=S.set.fun.lists;
  defSet().fun.lists.forEach(x=>{if(!L.some(y=>y.id===x.id))L.unshift({...x,items:[]})});const b=L.find(x=>x.id==="books");if(b&&b.name==="Books to read")b.name="Immediate reading list";return L}
-function flist(l){const items=[...l.items].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
- return`${items.map(i=>`<div class="row"><input type="checkbox" id="fi-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="fi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}${i.author?` <span class="small">${esc(i.author)}</span>`:""}</label><button class="x" data-act="fdel" data-l="${l.id}" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")||`<p class="empty">Nothing here yet.</p>`}
- <form class="add" data-form="funitem" data-l="${l.id}"><input id="add-fun-${l.id}" name="t" placeholder="${l.id==="movies"?"A film to watch":l.id==="books"?"A book to read next":"Add to "+esc(l.name.toLowerCase())}" aria-label="Add to ${esc(l.name)}" required autocomplete="off"><button class="btn">Add</button></form>`}
+const moreLists=()=>funLists().filter(x=>x.id!=="movies"&&!isBookList(x)),curFun=()=>{const L=moreLists();return L.find(x=>x.id===S.ftab)||L[0]};
+function flist(l){return tlist("f-"+l.id,l.items,i=>tline({id:i.id,pre:"fi",text:i.text,done:i.done,tick:`data-act="fdone" data-l="${l.id}" data-id="${i.id}"`,sub:i.author,menu:`<button class="lk" data-act="fdel" data-l="${l.id}" data-id="${i.id}">Remove</button>`}),
+ `<form class="ln" data-form="funitem" data-l="${l.id}">${ln("add-fun-"+l.id,l.id==="movies"?"Add a film":l.id==="books"?"Add a book":"Add to this list","Add to "+esc(l.name))}</form>`)}
 const saveFun=()=>{S.set.fun={lists:[...funLists()]};saveSet()};
 function mlist(m){const dated=m.id==="coursework"||m.id==="projects",soon=ymd(addD(pdate(today()),2)),items=dated?[...m.items].sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")):m.items;
  return tlist(m.id,items,i=>tline({id:i.id,pre:"mi",text:i.text,done:i.done,tick:`data-act="mtick" data-l="${m.id}" data-i="${i.id}"`,note:i.due?`<span class="small ${!i.done&&i.due<=soon?"hot":""}"><span class="sr">due </span>${esc(fmtD(i.due,{day:"numeric",month:"short"}))}</span>`:"",
@@ -632,7 +633,7 @@ function card(id,min){const w=W[id];return`<section class="card t-${w.c} ${w.wid
 const quote=n=>`<div class="q">${icon("spark")}${esc(qOfDay(n))}${icon("spark")}</div>`;
 const arrBar=hid=>`${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout for this page is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}`;
 function vPage(p){const P=PAGES[p],d=day(today()),now=new Date();const hid=hidden(),o=order().filter(k=>!hid.includes(k));let i=0;
- if(p==="todo")return`<header class="top min"><div><h1>${P.t}</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="lk" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button></header>
+ if(p==="todo"||p==="extra")return`<header class="top min"><div><h1>${P.t}</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="lk" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button></header>
  ${arrBar(hid)}${moveBanner()}<div class="grid min ${S.arr?"arr":""}">${o.map(k=>card(k,1)).join("")}</div>`;
  return`<header class="top"><div class="tl"><div aria-hidden="true" style="display:flex;align-items:flex-end">${icon("rose","width:40px;height:40px")}${icon("candle","width:22px;height:46px")}${icon("candle","width:17px;height:36px")}</div><div><h1>${P.t}</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${moon(now)}</div></div>${icon("bat","").replace("<svg",'<svg class="bat"')}</div>
  <div class="tools">${p==="today"?`<div style="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Weather">${WEATHER.map(w=>`<button class="pill" data-act="weather" data-wx="${w}" aria-pressed="${d.weather===w}">${w}</button>`).join("")}</div>`:""}
@@ -990,7 +991,7 @@ const FORM={
   S.blist=l.id;S.bopen.add(l.id);saveFun();
   toast([sw?"Swapped "+sw+" book"+(sw===1?"":"s"):"",adds.length?"Added "+n+" book"+(n===1?"":"s")+(skip?", skipped "+skip+" already on that list":""):"",lost.length?"Couldn’t find "+lost.length+" on that list: "+lost.slice(0,2).join(", ")+(lost.length>2?" and more":""):""].filter(Boolean).join(". ")+".")},
  booklist:f=>{const n=f.t.value.trim();if(!n)return;const l={id:nid(),name:n,kind:"books",items:[]};funLists().push(l);S.blist=S.bjust=l.id;S.bopen.add(l.id);saveFun()},
- funlist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
+ funlist:f=>{const n=f.t.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
  future:f=>{S.set.future=[...(S.set.future||[]),{id:nid(),text:f.t.value.trim(),when:f.when.value.trim()}];saveSet()},
  mitem:f=>{const m=S.masters.find(m=>m.id===f.dataset.l);const t=f.t.value.trim();if(m&&t){m.items.push({id:nid(),text:t,done:false,...(f.due&&f.due.value?{due:f.due.value}:{})});saveM(m)}},
  master:f=>{const k=f.kind.value,ws=wkStart(new Date()),nx=k.endsWith("+")?7:0,kind=k.replace("+","");

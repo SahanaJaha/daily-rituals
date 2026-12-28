@@ -77,7 +77,7 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 
   Entries wait in a private inbox and are filed under the time you tapped, the next time the planner is open. The link can add entries but can't read anything. **Replace link** turns off the old one.
 
-### To-Do Lists
+### To-Do Lists and Extracurriculars
 
 - Each task is one line. **⋯** holds the rest: make it a priority, add it to today, or remove it.
 - Start typing in an add line to see its options, such as a due date.
