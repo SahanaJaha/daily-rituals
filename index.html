@@ -141,25 +141,47 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:10px;
 .sc .hrs{position:absolute;left:-10px;right:-10px;text-align:center;font-size:12px;font-weight:600}
 .sdays{display:flex;margin-left:40px;text-align:center;font-size:13px;color:var(--muted)}.sdays span{flex:1}
 .bat{width:62px;height:31px;color:var(--char)}
-.wheel{position:relative;width:min(100%,340px);margin:4px auto 12px;padding-right:16px}.wheel svg{display:block;width:100%;height:auto;border-radius:50%;will-change:transform}
+.lk{border:0;background:none;color:var(--muted);padding:0;min-height:36px;cursor:pointer;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.lk:hover,.lk[aria-pressed=true]{color:var(--acc)}.lk[aria-pressed=true]{font-weight:600}
+.lks{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}
+.ti{display:flex;align-items:flex-start;gap:10px;min-height:38px}
+.ti>input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:10px 0 0;flex:none;border:1.5px solid var(--muted);border-radius:50%;cursor:pointer}
+.ti>input:checked{background:radial-gradient(var(--acc) 55%,transparent 60%);border-color:var(--acc)}
+.ti>label{flex:1;padding:6px 0;overflow-wrap:anywhere;cursor:pointer}
+.ti>.small{padding-top:8px;white-space:nowrap}.ti .hot{color:var(--acc);font-weight:600}
+.dots{opacity:.55;min-height:38px;margin-right:-8px}.dots:hover,.dots[aria-expanded=true],.dots:focus-visible{opacity:1;background:none}
+.tim{padding-left:28px}
+.ln{position:relative}.ln::before{content:"+";position:absolute;left:4px;top:7px;font-size:20px;line-height:26px;color:var(--muted);pointer-events:none}
+.ln0{width:100%;min-height:40px;border:0;border-radius:4px;background:none;padding:0 0 0 28px;font-size:16px}.ln0::placeholder{color:var(--muted);opacity:1}
+.ln .opt{display:none}.ln0:not(:placeholder-shown)~.opt{display:flex;margin:4px 0 8px}
+.top.min{border-bottom:0;padding-bottom:0;margin-bottom:22px}
+.grid.min{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px 40px;align-items:start}
+.min .card{margin:0;background:none;border:0;border-radius:0;overflow:visible}
+.min .hd{background:none!important;padding:0 0 4px;min-height:36px;font-size:20px;letter-spacing:0;text-transform:none}.min .hd::before{content:none}
+.min .hd .cnt{margin-left:auto;font:15px 'EB Garamond',serif;color:var(--muted)}
+.min .bd{padding:6px 0 0}
+.wheel{position:relative;width:min(100%,286px);margin:0 auto;padding-right:16px}.wheel svg{display:block;width:100%;height:auto;border-radius:50%;will-change:transform}
+.hub{position:absolute;left:calc(50% - 8px);top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;border:2px solid #C9A24B;background:#1E151B;color:#F1DADF;cursor:pointer;font:700 17px 'Cormorant Garamond',serif;padding:0}.hub:hover{background:#5A1730}.hub:disabled{cursor:default;color:#B7A6AF}
 .wheel::after{content:"";position:absolute;right:0;top:50%;margin-top:-13px;border:13px solid transparent;border-right:24px solid var(--acc);border-left:0}
-.scrolls{max-width:860px;margin:0 auto 22px}
-.scroll{--card:#EFE0BF;--bg:#F8EED6;--ink:#33221A;--muted:#6A5341;--line:#C6AC7C;--acc:#7A1F3D;--accInk:#FBF7F0;color-scheme:light;color:var(--ink);margin:0 0 18px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
+.shelf{display:grid;gap:22px;align-items:start}
+@media(min-width:1000px){.shelf{grid-template-columns:286px minmax(0,1fr);gap:36px}.wbox{position:sticky;top:20px}}
+.scroll{--card:#EFE0BF;--bg:#F8EED6;--ink:#33221A;--muted:#6A5341;--line:#C6AC7C;--acc:#7A1F3D;--accInk:#FBF7F0;color-scheme:light;color:var(--ink);margin:0 0 10px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
 html.dark .scroll{--card:#DECBA3;--bg:#EADBB9;--line:#B79C6B;--muted:#5E4837}
 .scroll h2{margin:0;font:inherit}
-.roll{position:relative;z-index:1;display:block;width:calc(100% - 28px);margin:0 14px;border:0;cursor:pointer;color:var(--ink);background:linear-gradient(#B8955C,#F3E3BD 26%,#E6D0A0 62%,#A27E47);min-height:62px;padding:8px 44px;text-align:center;border-radius:4px;font:700 23px/1.2 'Cormorant Garamond',serif;letter-spacing:.02em;overflow-wrap:anywhere}
-.roll::before,.roll::after{content:"";position:absolute;top:7px;bottom:7px;width:14px;background:linear-gradient(#5A1730,#A8425F 32%,#7A1F3D 62%,#3B0D1D)}
+.roll{position:relative;z-index:1;display:block;width:calc(100% - 28px);margin:0 14px;border:0;cursor:pointer;color:var(--ink);background:linear-gradient(#B8955C,#F3E3BD 26%,#E6D0A0 62%,#A27E47);min-height:44px;padding:5px 30px;text-align:center;border-radius:4px;font:700 19px/1.2 'Cormorant Garamond',serif;letter-spacing:.02em;overflow-wrap:anywhere}
+.roll::before,.roll::after{content:"";position:absolute;top:5px;bottom:5px;width:14px;background:linear-gradient(#5A1730,#A8425F 32%,#7A1F3D 62%,#3B0D1D)}
 .roll::before{left:-14px;border-radius:9px 0 0 9px}.roll::after{right:-14px;border-radius:0 9px 9px 0}
-.roll.end{min-height:36px;padding:4px 44px;font:italic 16px 'EB Garamond',serif}
+.roll.end{min-height:36px;padding:2px 30px;font:italic 15px 'EB Garamond',serif}
 .roll:focus-visible{outline:3px solid #E3A33B;outline-offset:3px}
-.sheet{display:grid;grid-template-rows:1fr;margin:-5px 26px;background:linear-gradient(90deg,rgba(120,84,36,.28),transparent 5%,transparent 95%,rgba(120,84,36,.28)),var(--card)}
-.sheet>div{overflow:hidden;padding:22px 24px 24px;min-width:0}
+.sheet{display:grid;grid-template-rows:1fr;margin:-4px 22px;background:linear-gradient(90deg,rgba(120,84,36,.28),transparent 5%,transparent 95%,rgba(120,84,36,.28)),var(--card)}
+.sheet>div{overflow:hidden;padding:12px 18px 12px;min-width:0}
+.blist{max-height:min(60vh,520px);overflow:hidden auto;border:solid var(--line);border-width:1px 0;margin:4px 0;padding-right:6px}
 .unfurl .sheet{animation:unfurl .55s ease-out}@keyframes unfurl{from{grid-template-rows:0fr}to{grid-template-rows:1fr}}
-@media(max-width:760px){.sheet{margin:-5px 18px}.sheet>div{padding:20px 12px 22px}.roll{padding:8px 20px;font-size:21px}}
-.picks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.picks label{flex:1 1 150px;display:flex;flex-direction:column;gap:4px}.picks .fld{flex:none;width:100%}
-.wbox{max-width:460px;margin:0 auto 22px}
-.wres{min-height:64px;text-align:center}.wres b{display:block;font:700 24px/1.2 'Cormorant Garamond',serif}
-.book{border-bottom:1px dashed var(--line);padding:4px 0}.book:last-child{border-bottom:0}.book .row{border:0}.book .fm{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 6px 30px}
+@media(max-width:760px){.sheet{margin:-4px 16px}.sheet>div{padding:10px 10px}.roll{padding:5px 16px}}
+.picks{display:flex;gap:8px;margin-bottom:12px}.picks .fld{flex:1 1 0;padding:0 6px;font-size:16px;min-height:40px;width:0}
+.wbox{width:100%;max-width:340px;margin:0 auto}
+.wres{min-height:44px;margin-top:10px;text-align:center}.wres b{display:block;font:700 21px/1.2 'Cormorant Garamond',serif}
+.book .ti>input{border-radius:3px}.book .ti>input:checked{background:var(--acc)}.book .fm{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 6px 28px}.book i{white-space:nowrap;margin-left:4px;font-size:14px;color:var(--muted)}
 .fmts{border:0;padding:0;margin:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 16px}.fmts label{display:flex;align-items:center;gap:6px;min-height:40px}.fmts input{width:20px!important;height:20px;min-height:0!important;flex:none!important;accent-color:var(--acc)}
 .qk .qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qk .big2{min-height:56px;font-size:18px;flex:1 1 140px}
 .qk .qlbl{flex:0 0 100%;font-weight:600;margin-top:6px}.qk .qlbl:first-child{margin-top:0}
@@ -485,18 +507,26 @@ function rows(key,items){const sealed=day(today()).sealed;
  return items.length?items.map(x=>`<div class="row"><input type="checkbox" id="c-${x.id}" data-act="tick" data-k="${key}" data-id="${x.id}" ${x.done?"checked":""}><label for="c-${x.id}" class="${x.done?"done":""}">${esc(x.text)}${x.moved?' <span class="small">(moved to tomorrow)</span>':""}</label>${x.link?`<span class="pill">${esc(listName(x.link.l))}</span>`:""}${key==="tasks"?`<button class="x star" data-act="star" data-id="${x.id}" aria-pressed="${!!x.star}" aria-label="${x.star?"Unpin":"Pin"} ${esc(x.text)} as a priority" title="Priority">${x.star?"★":"☆"}</button>`:""}<button class="x" data-act="untask" data-k="${key}" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("")
  :`<p class="empty">${key==="tasks"?"No quests yet. What needs doing today?":"Little extras, if the day allows."}</p>`}
 function linkSel(){const ms=[...activeMasters(),perm("coursework","Coursework"),perm("projects","Projects"),perm("learning","Extra learning")];return ms.length?`<select name="l" aria-label="Also add to a master list"><option value="">Today only</option>${ms.map(m=>`<option value="${m.id}">Also on: ${esc(m.name)}</option>`).join("")}</select>`:""}
+/* one quiet line per task; everything else sits behind the dots */
+function tline(o){const open=S.tmore===o.id;return`<div class="ti"><input type="checkbox" id="${o.pre}-${o.id}" ${o.tick} ${o.done?"checked":""}><label for="${o.pre}-${o.id}" class="${o.done?"done":""}">${esc(o.text)}</label>${o.note||""}<button class="x dots" id="tm-${o.id}" data-act="tmore" data-id="${o.id}" aria-expanded="${open}" aria-label="Options for ${esc(o.text)}">⋯</button></div>${open?`<div class="tim lks">${o.menu}</div>`:""}`}
+function tlist(key,items,line,form){const dn=items.filter(i=>i.done),o=S.tfold.has(key);
+ return items.filter(i=>!i.done).map(line).join("")+form+(dn.length?`<button class="lk" id="tf-${key}" data-act="tfold" data-k="${key}" aria-expanded="${o}">${o?"Hide":"Show"} ${dn.length} done</button>${o?dn.map(line).join(""):""}`:"")}
+const ln=(id,ph,label,opt)=>`<input class="ln0" id="${id}" name="t" placeholder="${ph}" aria-label="${label}" required autocomplete="off"><div class="opt add">${opt||""}<button class="btn s">Add</button></div>`;
+const qline=k=>x=>tline({id:x.id,pre:"c",text:x.text,done:x.done,tick:`data-act="tick" data-k="${k}" data-id="${x.id}"`,note:x.moved?`<span class="small">tomorrow</span>`:x.star?`<span class="small hot" role="img" aria-label="Priority">★</span>`:"",
+ menu:`${k==="tasks"?`<button class="lk" data-act="star" data-id="${x.id}">${x.star?"Unpin priority":"Make priority"}</button>`:""}<button class="lk" data-act="untask" data-k="${k}" data-id="${x.id}">Remove</button>${x.link?`<span class="small">On ${esc(listName(x.link.l))}</span>`:""}`});
+function openN(id){const n=a=>(a||[]).filter(i=>!i.done).length;if(id==="log")return n(day(today()).tasks);if(id==="bonus")return n(day(today()).bonus);if(id==="research")return n(S.set.research);
+ if(id==="masters"){const ms=activeMasters(),m=ms.find(x=>x.id===S.mtab)||ms[0];return m?n(m.items):0}return n(perm(id,W[id].t).items)}
+S.tfold=new Set();
 const R={
 main(){const d=day(today());return`<label class="sr" for="f-main">Main quest</label><input id="f-main" class="big" data-f="main" value="${esc(d.main)}" placeholder="The one thing that matters today" autocomplete="off">`},
-log(){const d=day(today());const done=d.tasks.filter(x=>x.done).length;
- return`${d.sealed?`<div class="banner" style="margin:0 0 8px">Sealed. ${done} done${d.tasks.some(x=>x.moved)?", the rest moved to tomorrow":""}.<button class="btn s g" data-act="unseal">Unseal</button></div>`:""}
- ${rows("tasks",d.tasks)}
- <form class="add" data-form="task" data-k="tasks"><input id="add-tasks" name="t" placeholder="Add a quest" aria-label="New quest" autocomplete="off" required>${linkSel()}<button class="btn">Add</button></form>
- <p class="small" style="margin:8px 0 0">Quests tagged with a master list tick off there too.</p>
- ${d.sealed?"":S.sealAsk?`<div class="banner" style="margin:12px 0 0">Seal today? ${d.tasks.filter(x=>!x.done).length} unfinished quest(s) will move to tomorrow.<button class="btn s" data-act="seal">Seal the day</button><button class="btn s g" data-act="sealno">Not yet</button></div>`:`<div style="margin-top:12px"><button class="btn g" data-act="sealask">Seal &amp; archive the day</button></div>`}`},
-bonus(){const d=day(today());return rows("bonus",d.bonus)+`<form class="add" data-form="task" data-k="bonus"><input id="add-bonus" name="t" placeholder="Add a bonus quest" aria-label="New bonus quest" autocomplete="off" required><button class="btn">Add</button></form>`},
-masters(){const ms=activeMasters();if(!ms.length)return`<p class="empty">No master lists this week. They’re optional: make one for weeks or weekends that need it.</p><a class="btn g" href="#lists">Create a master list</a>`;
- const m=ms.find(x=>x.id===S.mtab)||ms[0];const n=m.items.filter(i=>i.done).length;
- return`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${ms.map(x=>`<button class="pill" data-act="mtab" data-id="${x.id}" aria-pressed="${x.id===m.id}">${esc(x.name)}</button>`).join("")}</div>${mlist(m,n)}<p style="margin:10px 0 0"><a href="#lists">Manage lists</a></p>`},
+log(){const d=day(today()),left=d.tasks.filter(x=>!x.done).length;
+ return`${d.sealed?`<p class="lks small" style="margin:0">Sealed for today.<button class="lk" data-act="unseal">Unseal</button></p>`:""}
+ ${tlist("tasks",d.tasks,qline("tasks"),`<form class="ln" data-form="task" data-k="tasks">${ln("add-tasks","Add a quest","New quest",linkSel())}</form>`)}
+ ${d.sealed?"":S.sealAsk?`<div class="lks"><span class="small">Seal today? ${left} unfinished will move to tomorrow.</span><button class="lk" style="color:var(--acc)" data-act="seal">Seal the day</button><button class="lk" data-act="sealno">Not yet</button></div>`:d.tasks.length?`<div><button class="lk" data-act="sealask">Seal the day</button></div>`:""}`},
+bonus(){return tlist("bonus",day(today()).bonus,qline("bonus"),`<form class="ln" data-form="task" data-k="bonus">${ln("add-bonus","Add a bonus quest","New bonus quest")}</form>`)},
+masters(){const ms=activeMasters();if(!ms.length)return`<a class="lk" href="#lists">Make a list for this week or weekend</a>`;
+ const m=ms.find(x=>x.id===S.mtab)||ms[0];
+ return`${ms.length>1?`<div class="lks">${ms.map(x=>`<button class="lk" data-act="mtab" data-id="${x.id}" aria-pressed="${x.id===m.id}">${esc(x.name)}</button>`).join("")}</div>`:`<span class="small">${esc(m.name)}</span>`}${mlist(m)}<div><a class="lk" href="#lists">Manage lists</a></div>`},
 study(){const l=tLeft();return`<div class="ring" style="--p:0"><div><span class="tdisp">${pad(Math.floor(l/60))}:${pad(l%60)}</span><span class="small">${T.phase==="focus"?"focus":"break"}</span></div></div>
  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${T.running?`<button class="btn" data-act="tpause">Pause</button>`:`<button class="btn" data-act="tstart">${T.left<(T.phase==="focus"?S.set.focus:S.set.brk)*60?"Resume":"Start "+(T.phase==="focus"?"focus":"break")}</button>`}<button class="btn g" data-act="treset">Reset</button><button class="btn g" data-act="pickup">+ Phone pickup</button></div>
  ${stats()}<div class="ghost">${icon("ghost")}<div>${esc(ghostMsg())}</div></div>`},
@@ -545,12 +575,9 @@ coin(){const d=day(today()),wd=weekDates(),wk=wd.reduce((a,x)=>a+sumSp(x),0),b=+
  +`<form class="add" data-form="spend"><input name="name" placeholder="What for" aria-label="What for" required autocomplete="off"><input name="amt" inputmode="decimal" placeholder="Amount" aria-label="Amount" required style="flex:0 1 100px"><select name="cat" aria-label="Category">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><button class="btn">Log</button></form>
  <div class="between" style="margin-top:12px"><span class="small">Spent today</span><span class="num">${esc(money(sumSp(today())))}</span></div>
  <div class="between small" style="margin-bottom:6px"><span>This week</span><span>${esc(money(wk))}${b?" of "+esc(money(b)):""}</span></div>${b?`<div class="bar"><i style="width:${Math.min(100,wk/b*100)}%;${wk>b?"":"background:#B08A3E"}"></i></div>`:""}`},
-research(){const r=S.set.research||[],tab=S.rtab||"question",lbl={question:"Questions",paper:"Papers to read"};
- const list=r.filter(x=>x.kind===tab).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
- return`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${Object.entries(lbl).map(([k,v])=>`<button class="pill" data-act="rtab" data-k="${k}" aria-pressed="${tab===k}">${v} (${r.filter(x=>x.kind===k&&!x.done).length})</button>`).join("")}</div>
- ${list.map(x=>`<div class="row"><input type="checkbox" id="r-${x.id}" data-act="rdone" data-id="${x.id}" ${x.done?"checked":""}><label for="r-${x.id}" class="${x.done?"done":""}">${esc(x.text)}</label>${/^https:\/\//i.test(x.link||"")?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="small">open</a>`:""}<button class="x" data-act="rdel" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">×</button></div>`).join("")||`<p class="empty">${tab==="question"?"Questions you might want to research.":"Papers and articles you want to read."}</p>`}
- <form class="add" data-form="research"><input id="add-research-${tab}" name="t" placeholder="${tab==="question"?"A research question":"Paper title or citation"}" aria-label="New ${tab==="question"?"research question":"paper"}" required autocomplete="off">${tab==="paper"?`<input name="link" type="url" placeholder="Link (optional)" aria-label="Link to the paper" autocomplete="off">`:""}<button class="btn">Add</button></form>
- <p class="small" style="margin:8px 0 0">Tick a ${tab==="question"?"question once you’ve explored it":"paper once you’ve read it"}.</p>`},
+research(){const r=S.set.research||[],tab=S.rtab||"question",lbl={question:"Questions",paper:"Papers"};
+ return`<div class="lks">${Object.entries(lbl).map(([k,v])=>`<button class="lk" data-act="rtab" data-k="${k}" aria-pressed="${tab===k}">${v} ${r.filter(x=>x.kind===k&&!x.done).length||""}</button>`).join("")}</div>
+ ${tlist("r-"+tab,r.filter(x=>x.kind===tab),x=>tline({id:x.id,pre:"r",text:x.text,done:x.done,tick:`data-act="rdone" data-id="${x.id}"`,note:/^https:\/\//i.test(x.link||"")?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="small" aria-label="Open ${esc(x.text)}">open</a>`:"",menu:`<button class="lk" data-act="rdel" data-id="${x.id}">Remove</button>`}),`<form class="ln" data-form="research">${ln("add-research-"+tab,tab==="question"?"Add a question":"Add a paper",tab==="question"?"New research question":"New paper",tab==="paper"?`<input name="link" type="url" placeholder="Link (optional)" aria-label="Link to the paper" autocomplete="off">`:"")}</form>`)}`},
 agenda(){const t=today(),all=allEvents(),ev=evOn(t,all),tm=evOn(nextD(t),all);
  return`${ev.length?ev.map(chip).join(""):`<p class="empty">Nothing on the calendar today.</p>`}${tm.length?`<p class="small" style="margin:12px 0 4px">Tomorrow</p>${tm.slice(0,4).map(chip).join("")}`:""}
  <p class="small" style="margin:10px 0 0">${esc(gline())} ${gbtn()} <a href="#calendar">Open calendar</a></p>`},
@@ -562,9 +589,9 @@ priority(){const d=day(today()),t=today(),soon=ymd(addD(pdate(t),3)),st=d.tasks.
  <form class="add" data-form="task" data-k="tasks" data-star="1"><input id="add-prio" name="t" placeholder="Add a priority quest" aria-label="New priority quest" autocomplete="off" required><button class="btn">Add</button></form>
  ${due.length?`<p class="small" style="margin:14px 0 2px;font-weight:600">Due in the next 3 days</p>${due.map(x=>`<div class="row"><span class="grow">${esc(x.text)} <span class="small">· ${esc(x.src)}</span></span><span class="pill">${x.due===t?"today":esc(fmtD(x.due,{weekday:"short",day:"numeric"}))}</span></div>`).join("")}`:""}
  <p class="small" style="margin:10px 0 0"><a href="#todo">All to-do lists</a></p>`},
-coursework(){const m=perm("coursework","Coursework");return mlist(m,m.items.filter(i=>i.done).length)},
-projects(){const m=perm("projects","Projects");return mlist(m,m.items.filter(i=>i.done).length)},
-learning(){const m=perm("learning","Extra learning");return mlist(m,m.items.filter(i=>i.done).length)},
+coursework(){return mlist(perm("coursework","Coursework"))},
+projects(){return mlist(perm("projects","Projects"))},
+learning(){return mlist(perm("learning","Extra learning"))},
 movies(){return flist(funLists().find(x=>x.id==="movies"))},
 reading(){return flist(funLists().find(x=>x.id==="books"))+`<p class="small" style="margin:10px 0 0"><a href="#books">Open the Bookshelf</a> for formats and the wheel.</p>`},
 fun(){const lists=funLists().filter(x=>x.id!=="movies"&&!isBookList(x)),l=lists.find(x=>x.id===S.ftab)||lists[0];
@@ -580,9 +607,10 @@ function flist(l){const items=[...l.items].sort((a,b)=>(a.done?1:0)-(b.done?1:0)
  return`${items.map(i=>`<div class="row"><input type="checkbox" id="fi-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="fi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}${i.author?` <span class="small">${esc(i.author)}</span>`:""}</label><button class="x" data-act="fdel" data-l="${l.id}" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")||`<p class="empty">Nothing here yet.</p>`}
  <form class="add" data-form="funitem" data-l="${l.id}"><input id="add-fun-${l.id}" name="t" placeholder="${l.id==="movies"?"A film to watch":l.id==="books"?"A book to read next":"Add to "+esc(l.name.toLowerCase())}" aria-label="Add to ${esc(l.name)}" required autocomplete="off"><button class="btn">Add</button></form>`}
 const saveFun=()=>{S.set.fun={lists:[...funLists()]};saveSet()};
-function mlist(m,n){return`<div class="between small"><span>${esc(period(m))}</span><span>${n} of ${m.items.length}</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${m.items.length?n/m.items.length*100:0}%"></i></div>
- ${(m.id==="coursework"||m.id==="projects"?[...m.items].sort((a,b)=>(a.done-b.done)||(a.due||"9").localeCompare(b.due||"9")):m.items).map(i=>`<div class="row"><input type="checkbox" id="mi-${i.id}" data-act="mtick" data-l="${m.id}" data-i="${i.id}" ${i.done?"checked":""}><label for="mi-${i.id}" class="${i.done?"done":""}">${esc(i.text)}</label>${i.due?`<span class="pill" ${!i.done&&i.due<=ymd(addD(pdate(today()),2))?'style="background:var(--acc);color:var(--accInk);border-color:var(--acc)"':""}>due ${esc(fmtD(i.due,{day:"numeric",month:"short"}))}</span>`:""}${i.done?"":`<button class="btn s g" data-act="mtoday" data-l="${m.id}" data-i="${i.id}" aria-label="Add ${esc(i.text)} to today">To today</button>`}<button class="x" data-act="munitem" data-l="${m.id}" data-i="${i.id}" aria-label="Remove ${esc(i.text)}">×</button></div>`).join("")}
- <form class="add" data-form="mitem" data-l="${m.id}"><input id="add-mi-${m.id}" name="t" placeholder="${m.id==="coursework"?"Assignment, problem set, reading…":m.id==="projects"?"A project or its next step":m.id==="learning"?"A course, skill or tutorial":"Add a goal"}" aria-label="New item for ${esc(m.name)}" required autocomplete="off">${m.id==="coursework"||m.id==="projects"?`<input name="due" type="date" class="fld" style="flex:0 0 150px" aria-label="Due date (optional)">`:""}<button class="btn">Add</button></form>`}
+function mlist(m){const dated=m.id==="coursework"||m.id==="projects",soon=ymd(addD(pdate(today()),2)),items=dated?[...m.items].sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")):m.items;
+ return tlist(m.id,items,i=>tline({id:i.id,pre:"mi",text:i.text,done:i.done,tick:`data-act="mtick" data-l="${m.id}" data-i="${i.id}"`,note:i.due?`<span class="small ${!i.done&&i.due<=soon?"hot":""}"><span class="sr">due </span>${esc(fmtD(i.due,{day:"numeric",month:"short"}))}</span>`:"",
+  menu:`${i.done?"":`<button class="lk" data-act="mtoday" data-l="${m.id}" data-i="${i.id}">Add to today</button>`}<button class="lk" data-act="munitem" data-l="${m.id}" data-i="${i.id}">Remove</button>`}),
+ `<form class="ln" data-form="mitem" data-l="${m.id}">${ln("add-mi-"+m.id,m.id==="coursework"?"Add an assignment":m.id==="projects"?"Add a project step":m.id==="learning"?"Add something to learn":"Add a goal","New item for "+esc(m.name),dated?`<input name="due" type="date" aria-label="Due date (optional)">`:"")}</form>`)}
 function stats(){const d=day(today());return`<div class="stats"><div><b>${d.strays||0}</b><span class="small">times left page</span></div><div><b>${d.pickups||0}</b><span class="small">phone pickups</span></div><div><b>${Math.floor((d.focusMin||0)/60)}h ${(d.focusMin||0)%60}m</b><span class="small">focused today</span></div></div>`}
 const legend=()=>`<div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span class="ev ev-${k}" style="padding:2px 8px">${v}</span>`).join("")}</div>`;
 function chip(e){return`<div class="ev ev-${TYPES[e.type]?e.type:"x"}"><span>${e.time?`<strong>${esc(e.time)}</strong> `:""}${esc(e.title)}<span class="sr"> (${TYPES[e.type]||"Other"})</span></span>${e.src==="google"?`<span class="gb" title="From Google Calendar">G</span>`:`<button class="x" data-act="unevent" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">×</button>`}</div>`}
@@ -600,13 +628,16 @@ function sideMood(){const d=day(today()),n=+d.roll||0,b=n?band(n):null;
  <div class="dice" role="group" aria-label="Mood roll, 1 to 20">${Array.from({length:20},(_,i)=>{const k=i+1,bb=band(k);return`<button class="die" data-act="roll" data-n="${k}" aria-pressed="${n===k}" aria-label="${k}, ${bb[2]}" title="${bb[2]}" style="--c:${bb[3]};--i:${bb[4]}">${k}</button>`}).join("")}</div>
  <label class="sr" for="s-mnote">One line about today</label><input id="s-mnote" class="big" data-f="moodNote" value="${esc(d.moodNote)}" autocomplete="off" placeholder="One line about today">
  <a href="#journal" class="small" style="display:inline-flex;min-height:36px;align-items:center;padding:0;color:#E7A6B8">Past rolls &amp; journal</a>`}
-function card(id){const w=W[id];return`<section class="card t-${w.c} ${w.wide?"wide":""}" data-w="${id}" ${S.arr?'draggable="true"':""}><h2 class="hd"><span>${w.t}</span>${icon(w.d,"").replace("<svg",'<svg class="deco"')}${S.arr?`<span class="arrbtns"><button data-act="wup" data-id="${id}" aria-label="Move ${w.t} up">↑</button><button data-act="wdown" data-id="${id}" aria-label="Move ${w.t} down">↓</button><button data-act="whide" data-id="${id}" aria-label="Hide ${w.t}">Hide</button></span>`:""}</h2><div class="bd">${R[id]()}</div></section>`}
+function card(id,min){const w=W[id];return`<section class="card t-${w.c} ${w.wide?"wide":""}" data-w="${id}" ${S.arr?'draggable="true"':""}><h2 class="hd"><span>${w.t}</span>${min?`<span class="cnt">${openN(id)||""}</span>`:icon(w.d,"").replace("<svg",'<svg class="deco"')}${S.arr?`<span class="arrbtns"><button data-act="wup" data-id="${id}" aria-label="Move ${w.t} up">↑</button><button data-act="wdown" data-id="${id}" aria-label="Move ${w.t} down">↓</button><button data-act="whide" data-id="${id}" aria-label="Hide ${w.t}">Hide</button></span>`:""}</h2><div class="bd">${R[id]()}</div></section>`}
 const quote=n=>`<div class="q">${icon("spark")}${esc(qOfDay(n))}${icon("spark")}</div>`;
+const arrBar=hid=>`${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout for this page is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}`;
 function vPage(p){const P=PAGES[p],d=day(today()),now=new Date();const hid=hidden(),o=order().filter(k=>!hid.includes(k));let i=0;
+ if(p==="todo")return`<header class="top min"><div><h1>${P.t}</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div></div><button class="lk" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button></header>
+ ${arrBar(hid)}${moveBanner()}<div class="grid min ${S.arr?"arr":""}">${o.map(k=>card(k,1)).join("")}</div>`;
  return`<header class="top"><div class="tl"><div aria-hidden="true" style="display:flex;align-items:flex-end">${icon("rose","width:40px;height:40px")}${icon("candle","width:22px;height:46px")}${icon("candle","width:17px;height:36px")}</div><div><h1>${P.t}</h1><div class="sub">${pdate(today()).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${moon(now)}</div></div>${icon("bat","").replace("<svg",'<svg class="bat"')}</div>
  <div class="tools">${p==="today"?`<div style="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Weather">${WEATHER.map(w=>`<button class="pill" data-act="weather" data-wx="${w}" aria-pressed="${d.weather===w}">${w}</button>`).join("")}</div>`:""}
  <button class="btn g" data-act="arr">${S.arr?"Done arranging":"Arrange"}</button><button class="btn" data-act="theme">${icon("moon","width:16px;height:16px")}${isDark()?"Day mode":"Night mode"}</button></div></header>
- ${S.arr?`<div class="banner"><span>Drag widgets (or use the arrows) to reorder. ${S.narrow?"Phone":"Laptop"} layout for this page is saved separately.</span>${hid.length?`<span>Hidden: ${hid.map(k=>`<button class="btn s g" data-act="wshow" data-id="${k}">Show ${W[k].t}</button>`).join(" ")}</span>`:""}<button class="btn s g" data-act="wreset">Reset layout</button></div>`:""}
+ ${arrBar(hid)}
  ${(p==="today"||p==="rituals")&&d.closedAt&&Date.now()<d.closedAt+3600000?`<div class="banner">${icon("moon","width:22px;height:22px")}<span class="grow">Good night. Bedtime logged at ${hm(new Date(d.closedAt))}. This page turns over to tomorrow at ${hm(new Date(d.closedAt+3600000))}, and everything is already saved.</span><button class="btn s g" data-act="unbed">Not going to bed yet</button></div>`:""}
  ${moveBanner()}${quote(0)}<div class="grid ${S.arr?"arr":""}">${o.map(k=>{i++;return card(k)+(i===4?quote(1):i===9?quote(2):"")}).join("")}</div>`}
 function vCalendar(){const a=S.anchor,all=allEvents();let body,title;
@@ -626,7 +657,7 @@ function vLists(){const act=S.masters.filter(m=>!m.archived&&m.kind!=="perm").so
  return`<header class="top"><div class="tl"><h1>Master Lists</h1>${icon("book","width:34px;height:34px")}</div></header>
  <div class="panel"><h2>New master list</h2><p class="small" style="margin-top:0">Only make one when a week or weekend needs it. Tasks you add to today can be tagged to a list, and ticking either ticks both.</p>
  <form class="add" data-form="master"><input name="name" placeholder="Name, e.g. Weekly goals" aria-label="List name" required autocomplete="off"><select name="kind" aria-label="Type"><option value="weekly">This week</option><option value="weekly+">Next week</option><option value="weekend">This weekend</option><option value="weekend+">Next weekend</option><option value="oneoff">Ongoing (no dates)</option></select><button class="btn">Create</button></form></div>
- <div class="cols">${act.map(m=>`<section class="card t-gold"><h2 class="hd"><span>${esc(m.name)}</span></h2><div class="bd">${mlist(m,m.items.filter(i=>i.done).length)}<div style="margin-top:12px;display:flex;gap:8px"><button class="btn s g" data-act="marchive" data-id="${m.id}">Archive list</button></div></div></section>`).join("")||`<p class="empty">No lists yet.</p>`}</div>
+ <div class="cols">${act.map(m=>`<section class="card t-gold"><h2 class="hd"><span>${esc(m.name)}</span></h2><div class="bd">${mlist(m)}<div style="margin-top:12px;display:flex;gap:8px"><button class="btn s g" data-act="marchive" data-id="${m.id}">Archive list</button></div></div></section>`).join("")||`<p class="empty">No lists yet.</p>`}</div>
  ${arc.length?`<div class="panel"><h2>Archived lists</h2>${arc.map(m=>`<details><summary><strong>${esc(m.name)}</strong><span class="small">${esc(period(m))} · ${m.items.filter(i=>i.done).length} of ${m.items.length} done</span><button class="btn s g" data-act="mrestore" data-id="${m.id}">Restore</button><button class="btn s g" data-act="mdelete" data-id="${m.id}">Delete</button></summary>${m.items.map(i=>`<div class="${i.done?"done":""}">${esc(i.text)}</div>`).join("")}</details>`).join("")}</div>`:""}`}
 function vStudy(){const wd=weekDates(),mx=Math.max(60,...wd.map(d=>day(d).focusMin||0)),c=S.set.candles||0;
  return`<header class="top"><div class="tl"><h1>Study Sanctum</h1>${icon("candle","width:22px;height:46px")}${icon("candle","width:18px;height:36px")}</div><div class="tools"><span class="num">${c}</span><span>candles</span></div></header>
@@ -708,7 +739,8 @@ function render(force){
  document.body.classList.toggle("locked",S.mode==="signin"||S.mode==="loading");
  if(S.mode==="signin"){$("#view").innerHTML=vSignin();setSync();return}
  if(!force&&(typing()||S.spinning)){S.dirty=true;return}
- S.dirty=false;const a=document.activeElement,fid=a&&a.id;const v=$("#view");v.innerHTML=VIEWS[route()]();
+ S.dirty=false;const a=document.activeElement,fid=a&&a.id;const v=$("#view"),pos=[...v.querySelectorAll(".blist")].map(e=>[e.id,e.scrollTop]),bk=$("#bulk");S.bulkOpen=!!(bk&&bk.open);v.innerHTML=VIEWS[route()]();
+ pos.forEach(([k,y])=>{const e=document.getElementById(k);if(e)e.scrollTop=y});
  if(fid){const el=document.getElementById(fid);if(el&&el!==document.body){el.focus({preventScroll:true})}}
  if(S.qfocus&&route()==="quick"){const el=document.getElementById(S.qfocus);S.qfocus=null;if(el){el.scrollIntoView({block:"center"});el.focus({preventScroll:true})}}
  tick();setSync();qRun()}
@@ -788,7 +820,7 @@ const SWAP=/^(.*\S)\s*(?:=>|→)\s*(\S.*)$/,plain=t=>t.toLowerCase().replace(/[�
 const bkey=i=>(i.text+"|"+(i.author||"")).toLowerCase();
 const picked=f=>[...f.querySelectorAll("input[name=fmt]:checked")].map(x=>x.value);
 const WCOL=["#7A1F3D","#4B3563","#3F5A3B","#8A6420","#93405F","#33506B"];
-const WMAX=16;
+const WMAX=12;
 const WF=[["","Any format"],["physical","Physical"],["digital","Digital"],["ebook","E-book only"],["audio","Audiobook only"]];
 function wheelPool(){const p=S.wpick,seen=new Set();return bookLists().filter(l=>!p.src||l.id===p.src).flatMap(l=>l.items).filter(i=>!i.done&&(!p.fmt||owns(i,p.fmt))&&!seen.has(bkey(i))&&seen.add(bkey(i)))}
 const pickId=()=>(S.set.bookPick||{}).last;
@@ -796,17 +828,16 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ra
 S.wh=null;
 function wheelState(pool){const sig=pool.map(i=>i.id).join(),w=S.wh;if(w&&w.sig===sig)return w;const ids=pool.slice(0,WMAX).map(i=>i.id),pk=pickId();
  if(pk&&!ids.includes(pk)&&pool.some(i=>i.id===pk))ids[ids.length-1]=pk;return S.wh={sig,ids,rot:ids.includes(pk)?-ids.indexOf(pk)*360/ids.length:0}}
-function wheelSvg(ids,rot){const n=ids.length,a=360/n,pt=d=>{const r=d*Math.PI/180;return(150+146*Math.cos(r)).toFixed(2)+" "+(150+146*Math.sin(r)).toFixed(2)},fs=n>12?11:n>7?13:15,mx=n>12?20:n>7?17:15;
+function wheelSvg(ids,rot){const n=ids.length,a=360/n,pt=d=>{const r=d*Math.PI/180;return(150+146*Math.cos(r)).toFixed(2)+" "+(150+146*Math.sin(r)).toFixed(2)},fs=n>7?13:15,mx=n>7?16:14;
  return`<svg id="wg" viewBox="0 0 300 300" style="transform:rotate(${rot}deg)" aria-hidden="true">${ids.map((id,i)=>{const b=findBook(id),t=b?b.text:"",m=i*a,c=WCOL[i===n-1&&n%WCOL.length===1?2:i%WCOL.length];
   return`${n===1?`<circle cx="150" cy="150" r="146" fill="${c}"/>`:`<path d="M150 150L${pt(m-a/2)}A146 146 0 0 1 ${pt(m+a/2)}Z" fill="${c}" stroke="#E9DDE3" stroke-width="1.5"/>`}<text x="286" y="150" transform="rotate(${m} 150 150)" text-anchor="end" dominant-baseline="central" fill="#fff" style="font:500 ${fs}px 'EB Garamond',serif">${esc(t.length>mx?t.slice(0,mx-1).trim()+"…":t)}</text>`}).join("")}<circle cx="150" cy="150" r="17" fill="#1E151B" stroke="#C9A24B" stroke-width="2"/></svg>`}
-function wheelRes(pool){const b=pool.find(i=>i.id===pickId());return b?`<span class="small">Your next read</span><b>${esc(b.text)}</b>${b.author?`<span class="small">${esc(b.author)}</span>`:""}`:`<span class="small">Give it a spin to choose your next read.</span>`}
+function wheelRes(pool){const b=pool.find(i=>i.id===pickId());return b?`<span class="small">Your next read</span><b>${esc(b.text)}</b>${b.author?`<span class="small">${esc(b.author)}</span>`:""}`:`<span class="small">Tap Spin to choose your next read.</span>`}
 function wheelCard(){const L=bookLists();if(S.wpick.src&&!L.some(l=>l.id===S.wpick.src))S.wpick={...S.wpick,src:""};
  const p=S.wpick,pool=wheelPool(),w=pool.length?wheelState(pool):null,dis=S.spinning?"disabled":"",opt=(v,n,c)=>`<option value="${v}" ${v===c?"selected":""}>${esc(n)}</option>`;
- return`<section class="card t-rose wbox"><h2 class="hd"><span>Wheel of Next Reads</span></h2><div class="bd"><div class="picks"><label class="small">From which list?<select class="fld" id="w-src" data-wpick="src" ${dis}>${opt("","All my lists",p.src)}${L.map(l=>opt(l.id,l.name,p.src)).join("")}</select></label><label class="small">In which format?<select class="fld" id="w-fmt" data-wpick="fmt" ${dis}>${WF.map(([v,n])=>opt(v,n,p.fmt)).join("")}</select></label></div>
- ${w?`<div class="wheel">${wheelSvg(w.ids,w.rot)}</div><div class="wres" id="wres" role="status">${S.spinning?`<span class="small">Spinning…</span>`:wheelRes(pool)}</div>
- <div style="text-align:center"><button class="btn" id="spin" data-act="spin" ${dis}>Spin the wheel</button></div>
- <p class="small" style="text-align:center;margin:8px 0 0">${pool.length} unread book${pool.length===1?"":"s"} in the draw${pool.length>WMAX?`. The wheel shows ${WMAX} at a time, but every book has an equal chance`:""}.</p>`
- :`<p class="empty">No unread books match that choice. Try another list or format.</p>`}</div></section>`}
+ return`<section class="wbox" aria-label="Wheel of next reads"><div class="picks"><select class="fld" id="w-src" data-wpick="src" aria-label="Spin from which list" ${dis}>${opt("","All my lists",p.src)}${L.map(l=>opt(l.id,l.name,p.src)).join("")}</select><select class="fld" id="w-fmt" data-wpick="fmt" aria-label="Spin which format" ${dis}>${WF.map(([v,n])=>opt(v,n,p.fmt)).join("")}</select></div>
+ ${w?`<div class="wheel">${wheelSvg(w.ids,w.rot)}<button class="hub" id="spin" data-act="spin" aria-label="Spin the wheel" ${dis}>Spin</button></div><div class="wres" id="wres" role="status">${S.spinning?`<span class="small">Spinning…</span>`:wheelRes(pool)}</div>
+ <p class="small" style="text-align:center;margin:2px 0 0" ${pool.length>WMAX?`title="The wheel shows ${WMAX} at a time, but every book has an equal chance"`:""}>${pool.length} unread book${pool.length===1?"":"s"} in the draw</p>`
+ :`<p class="empty">No unread books match that choice. Try another list or format.</p>`}</section>`}
 function spin(){if(S.spinning)return;const pool=wheelPool();if(!pool.length)return;const w=wheelState(pool),win=pool[Math.floor(Math.random()*pool.length)];
  if(pool.length>WMAX)w.ids=shuf([win,...shuf(pool.filter(i=>i!==win)).slice(0,WMAX-1)]).map(i=>i.id);
  const a=360/w.ids.length,m=w.ids.indexOf(win.id)*a,still=matchMedia("(prefers-reduced-motion: reduce)").matches,ms=still?0:4200;
@@ -817,9 +848,9 @@ function spin(){if(S.spinning)return;const pool=wheelPool();if(!pool.length)retu
   S.dirty=true;const r=$("#wres");if(r)r.innerHTML=wheelRes(pool);["#spin","#w-src","#w-fmt"].forEach(x=>{const b=$(x);if(b)b.disabled=false})},ms+120)}
 const fmtBoxes=()=>`<fieldset class="fmts"><legend class="small">Formats I have (leave empty if you don’t own it yet)</legend>${Object.entries(FMT).map(([k,[l]])=>`<label><input type="checkbox" name="fmt" value="${k}"> ${l}</label>`).join("")}</fieldset>`;
 function bookRow(i,l){const f=fm(i),ed=S.bedit===i.id;
- return`<div class="book"><div class="row"><input type="checkbox" id="bk-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="bk-${i.id}" class="${i.done?"done":""}">${esc(i.text)}${i.author?` <span class="small">${esc(i.author)}</span>`:""}</label><button class="btn s g" data-act="bedit" data-id="${i.id}" aria-expanded="${ed}" aria-label="${ed?"Close":"Edit"} ${esc(i.text)}">${ed?"Done":"Edit"}</button></div>
- <div class="fm">${ed?Object.entries(FMT).map(([k,[n]])=>`<button class="pill" data-act="bfm" data-id="${i.id}" data-k="${k}" aria-pressed="${f.includes(k)}">${n}</button>`).join(""):`<span class="small" style="font-style:italic">${f.length?f.map(x=>FMT[x][0]).join(" · "):"Not owned yet"}</span>`}</div>
- ${ed?`<div class="add" style="margin:0 0 10px;padding-left:30px"><input value="${esc(i.text)}" data-bf="text" data-id="${i.id}" aria-label="Title"><input value="${esc(i.author||"")}" data-bf="author" data-id="${i.id}" placeholder="Author" aria-label="Author"><select data-bmove="${i.id}" aria-label="List">${bookLists().map(x=>`<option value="${x.id}" ${x.id===l.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+ return`<div class="book"><div class="ti"><input type="checkbox" id="bk-${i.id}" data-act="fdone" data-l="${l.id}" data-id="${i.id}" ${i.done?"checked":""}><label for="bk-${i.id}"><span class="${i.done?"done":""}">${esc(i.text)}</span>${i.author?` <span class="small">${esc(i.author)}</span>`:""}${ed||!f.length?"":` <i>${f.map(x=>FMT[x][0]).join(" · ")}</i>`}</label><button class="x dots" id="be-${i.id}" data-act="bedit" data-id="${i.id}" aria-expanded="${ed}" aria-label="${ed?"Finish editing":"Edit"} ${esc(i.text)}">${ed?"✓":"⋯"}</button></div>
+ ${ed?`<div class="fm">${Object.entries(FMT).map(([k,[n]])=>`<button class="pill" data-act="bfm" data-id="${i.id}" data-k="${k}" aria-pressed="${f.includes(k)}">${n}</button>`).join("")}</div>`:""}
+ ${ed?`<div class="add" style="margin:0 0 10px;padding-left:28px"><input value="${esc(i.text)}" data-bf="text" data-id="${i.id}" aria-label="Title"><input value="${esc(i.author||"")}" data-bf="author" data-id="${i.id}" placeholder="Author" aria-label="Author"><select data-bmove="${i.id}" aria-label="List">${bookLists().map(x=>`<option value="${x.id}" ${x.id===l.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
  ${S.bdelAsk===i.id?`<span class="small" style="align-self:center">Delete this book?</span><button class="btn s" data-act="bdel" data-id="${i.id}">Delete</button><button class="btn s g" data-act="bdelno">Keep it</button>`:`<button class="btn s g" data-act="bdelask" data-id="${i.id}">Delete</button>`}</div>`:""}</div>`}
 const BSHOW=[["","All books",()=>true],["unread","To read",i=>!i.done],["physical","Physical",i=>owns(i,"physical")],["digital","Digital",i=>owns(i,"digital")],["none","Not owned yet",i=>!fm(i).length]];
 function scrollHtml(l){const o=S.bopen.has(l.id),just=S.bjust===l.id,n=l.items.filter(i=>i.done).length,sh=S.bshow[l.id]||"";
@@ -827,17 +858,18 @@ function scrollHtml(l){const o=S.bopen.has(l.id),just=S.bjust===l.id,n=l.items.f
  if(!o)return`<section class="scroll" id="sc-${l.id}">${roll}</section>`;
  const show=l.items.filter(BSHOW.find(x=>x[0]===sh)[2]).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
  return`<section class="scroll ${just?"unfurl":""}" id="sc-${l.id}">${roll}<div class="sheet"><div>
- <div class="between"><span class="small">${l.items.length-n} to read · ${n} finished</span>${l.items.length?`<label class="small">Show <select class="fld" id="bs-${l.id}" data-bshow="${l.id}" style="flex:none">${BSHOW.map(([v,t])=>`<option value="${v}" ${v===sh?"selected":""}>${t}</option>`).join("")}</select></label>`:""}</div>
- ${show.map(i=>bookRow(i,l)).join("")||`<p class="empty">${l.items.length?"No books to show here.":"This scroll is blank. Add its first book below."}</p>`}
- <form class="add" data-form="book"><input type="hidden" name="list" value="${l.id}"><input id="add-bk-${l.id}" name="t" placeholder="Add a book" aria-label="Title of a book for ${esc(l.name)}" required autocomplete="off"><input name="author" placeholder="Author (optional)" aria-label="Author" autocomplete="off">${fmtBoxes()}<button class="btn">Add</button></form>
- ${l.items.length?`<details style="border:0;margin-top:10px"><summary>Set a format for the whole list</summary><div class="fm" style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(FMT).map(([k,[t]])=>`<button class="pill" data-act="ball" data-l="${l.id}" data-k="${k}" aria-pressed="${l.items.every(i=>fm(i).includes(k))}">${t}</button>`).join("")}</div></details>`:""}
- ${l.id==="books"?"":S.fdelAsk===l.id?`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px"><span>Delete “${esc(l.name)}” and its ${l.items.length} book(s)?</span><button class="btn s" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="btn s g" data-act="flistno">Keep it</button></div>`:`<p style="margin:12px 0 0"><button class="btn s g" data-act="flistask" data-id="${l.id}">Delete this list</button></p>`}
+ <div class="between" style="align-items:center"><span class="small">${l.items.length-n} to read · ${n} finished</span>${l.items.length?`<select class="fld" id="bs-${l.id}" data-bshow="${l.id}" aria-label="Show which books" style="flex:none;min-height:36px">${BSHOW.map(([v,t])=>`<option value="${v}" ${v===sh?"selected":""}>${t}</option>`).join("")}</select>`:""}</div>
+ <div class="blist" id="bl-${l.id}">${show.map(i=>bookRow(i,l)).join("")||`<p class="empty">${l.items.length?"No books to show here.":"This scroll is blank. Add its first book below."}</p>`}</div>
+ <form class="ln" data-form="book"><input type="hidden" name="list" value="${l.id}">${ln("add-bk-"+l.id,"Add a book","Title of a book for "+esc(l.name),`<input name="author" placeholder="Author (optional)" aria-label="Author" autocomplete="off">${fmtBoxes()}`)}</form>
+ ${S.fdelAsk===l.id?`<div class="lks"><span class="small">Delete “${esc(l.name)}” and its ${l.items.length} book(s)?</span><button class="lk" style="color:var(--acc)" data-act="flistyes" data-id="${l.id}">Delete list</button><button class="lk" data-act="flistno">Keep it</button></div>`
+ :`<div class="lks">${l.items.length?`<button class="lk" id="bw-${l.id}" data-act="bwhole" data-id="${l.id}" aria-expanded="${S.bwhole===l.id}">Set a format for all</button>`:""}${l.id==="books"?"":`<button class="lk" data-act="flistask" data-id="${l.id}">Delete list</button>`}</div>`}
+ ${S.bwhole===l.id&&l.items.length?`<div class="fm" style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(FMT).map(([k,[t]])=>`<button class="pill" data-act="ball" data-l="${l.id}" data-k="${k}" aria-pressed="${l.items.every(i=>fm(i).includes(k))}">${t}</button>`).join("")}</div>`:""}
  </div></div><button class="roll end" data-act="bscroll" data-id="${l.id}" data-end="1">Roll it back up</button></section>`}
 function vBooks(){const L=bookLists(),all=L.flatMap(l=>l.items),n=all.filter(i=>i.done).length;
- const h=`<header class="top"><div class="tl"><div><h1>Bookshelf</h1><div class="sub">${all.length-n} to read · ${n} finished</div></div>${icon("book","width:34px;height:34px")}</div></header>
- ${wheelCard()}<div class="scrolls">${L.map(scrollHtml).join("")}</div>
- <div class="panel scrolls"><h2>Start a new scroll</h2><form class="add" data-form="booklist" style="margin:0"><input name="name" placeholder="Name of the list, e.g. Classics" aria-label="New book list name" required autocomplete="off"><button class="btn">Make scroll</button></form>
- <details style="margin-top:12px;border:0"><summary>Add or swap several books at once</summary><p class="small" style="margin:4px 0 0">To swap a book, write <strong>Old title =&gt; New title - Author</strong>. It keeps its place and formats.</p><form class="add" data-form="bulk"><textarea name="t" required style="min-height:120px;flex:1 1 100%" aria-label="Books, one per line" placeholder="One per line: Title - Author"></textarea><select name="list" aria-label="List">${L.map(l=>`<option value="${l.id}" ${l.id===S.blist?"selected":""}>${esc(l.name)}</option>`).join("")}</select><input name="newlist" placeholder="or a new list’s name" aria-label="Or put them on a new list, named" autocomplete="off">${fmtBoxes()}<button class="btn">Update list</button></form></details></div>`;
+ const h=`<header class="top min"><div><h1>Bookshelf</h1><div class="sub">${all.length-n} to read · ${n} finished</div></div></header>
+ <div class="shelf">${wheelCard()}<div>${L.map(scrollHtml).join("")}
+ <form class="ln" data-form="booklist">${ln("add-scroll","Start a new scroll","New book list name")}</form>
+ <details ${S.bulkOpen?"open":""} id="bulk" style="border:0;padding:0"><summary class="lk">Add or swap several books at once</summary><p class="small" style="margin:4px 0 0">To swap a book, write <strong>Old title =&gt; New title - Author</strong>. It keeps its place and formats.</p><form class="add" data-form="bulk"><textarea name="t" required style="min-height:120px;flex:1 1 100%" aria-label="Books, one per line" placeholder="One per line: Title - Author"></textarea><select name="list" aria-label="List">${L.map(l=>`<option value="${l.id}" ${l.id===S.blist?"selected":""}>${esc(l.name)}</option>`).join("")}</select><input name="newlist" placeholder="or a new list’s name" aria-label="Or put them on a new list, named" autocomplete="off">${fmtBoxes()}<button class="btn">Update list</button></form></details></div></div>`;
  S.bjust=null;return h}
 
 /* ---------- actions ---------- */
@@ -848,6 +880,8 @@ function tickItem(l,i){const m=S.masters.find(m=>m.id===l);const it=m&&m.items.f
  Object.values(S.days).forEach(d=>{if(d.date<T0())return;let ch=false;d.tasks.forEach(t=>{if(t.link&&t.link.l===l&&t.link.i===i){t.done=it.done;ch=true}});if(ch)saveDay(d.date)})}
 const ACT={
  tick:b=>tickTask(b.dataset.k,b.dataset.id),
+ tmore:b=>{S.tmore=S.tmore===b.dataset.id?null:b.dataset.id},
+ tfold:b=>{const f=S.tfold,k=b.dataset.k;f.has(k)?f.delete(k):f.add(k)},
  star:b=>{const d=mday(T0()),x=d.tasks.find(t=>t.id===b.dataset.id);if(x){x.star=!x.star;saveDay(T0())}},
  filenote:()=>fileNote(),
  noteask:b=>{S.noteAsk=b.dataset.id;S.noteDay=b.dataset.d},noteno:()=>{S.noteAsk=null},
@@ -914,6 +948,7 @@ const ACT={
  copyurl:b=>{const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied."),()=>toast("Couldn’t copy. Press and hold the link to copy it."))},
  bscroll:b=>{const id=b.dataset.id,o=S.bopen;S.fdelAsk=null;if(o.has(id)){o.delete(id);if(b.dataset.end)setTimeout(()=>{const e=$("#sc-"+id);if(e){e.scrollIntoView({block:"center"});const t=e.querySelector("button");if(t)t.focus({preventScroll:true})}},0)}else{o.add(id);S.bjust=id}},
  ball:b=>{const l=bookLists().find(x=>x.id===b.dataset.l),k=b.dataset.k;if(!l||!l.items.length)return;const all=l.items.every(i=>fm(i).includes(k));l.items.forEach(i=>{i.fmt=all?fm(i).filter(x=>x!==k):[...new Set([...fm(i),k])]});saveFun();toast(all?"Removed "+FMT[k][0]+" from the whole list.":"Marked the whole list as "+FMT[k][0]+".")},
+ bwhole:b=>{S.bwhole=S.bwhole===b.dataset.id?null:b.dataset.id},
  bedit:b=>{S.bedit=S.bedit===b.dataset.id?null:b.dataset.id;S.bdelAsk=null},
  bfm:b=>{const i=findBook(b.dataset.id);if(!i)return;const f=fm(i);i.fmt=f.includes(b.dataset.k)?f.filter(x=>x!==b.dataset.k):[...f,b.dataset.k];saveFun()},
  bdelask:b=>{S.bdelAsk=b.dataset.id},bdelno:()=>{S.bdelAsk=null},
@@ -954,7 +989,7 @@ const FORM={
   adds.forEach(x=>{const i={...book(x),fmt:[...fmt],done:false};if(have.has(bkey(i))){skip++;return}have.add(bkey(i));l.items.push(i);n++});
   S.blist=l.id;S.bopen.add(l.id);saveFun();
   toast([sw?"Swapped "+sw+" book"+(sw===1?"":"s"):"",adds.length?"Added "+n+" book"+(n===1?"":"s")+(skip?", skipped "+skip+" already on that list":""):"",lost.length?"Couldn’t find "+lost.length+" on that list: "+lost.slice(0,2).join(", ")+(lost.length>2?" and more":""):""].filter(Boolean).join(". ")+".")},
- booklist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,kind:"books",items:[]};funLists().push(l);S.blist=S.bjust=l.id;S.bopen.add(l.id);saveFun()},
+ booklist:f=>{const n=f.t.value.trim();if(!n)return;const l={id:nid(),name:n,kind:"books",items:[]};funLists().push(l);S.blist=S.bjust=l.id;S.bopen.add(l.id);saveFun()},
  funlist:f=>{const n=f.name.value.trim();if(!n)return;const l={id:nid(),name:n,items:[]};funLists().push(l);S.ftab=l.id;saveFun()},
  future:f=>{S.set.future=[...(S.set.future||[]),{id:nid(),text:f.t.value.trim(),when:f.when.value.trim()}];saveSet()},
  mitem:f=>{const m=S.masters.find(m=>m.id===f.dataset.l);const t=f.t.value.trim();if(m&&t){m.items.push({id:nid(),text:t,done:false,...(f.due&&f.due.value?{due:f.due.value}:{})});saveM(m)}},
@@ -965,7 +1000,7 @@ const FORM={
   const wantG=f.g&&f.g.checked&&SYNC.includes(e.type);S.events.push(e);saveE(e);render(true);
   if(wantG){try{const gid=await gcreate(e);if(gid){e.gid=gid;saveE(e)}toast("Added to your planner and Google Calendar.");gKey="";gsync()}catch(err){console.error(err);toast("Saved in the planner, but Google Calendar refused: "+(err&&err.message||"unknown error"))}}}
 };
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const fn=ACT[b.dataset.act];if(!fn)return;fn(b,e);render(true)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const fn=ACT[b.dataset.act];if(!fn)return;if(b.dataset.act!=="tmore")S.tmore=null;fn(b,e);render(true)});
 document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const fn=FORM[f.dataset.form];if(fn){Promise.resolve(fn(f)).then(()=>{if(f.dataset.form!=="event")render(true)})}});
 document.addEventListener("keydown",e=>{if(e.target.id==="f-dump"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();fileNote()}});
 document.addEventListener("input",e=>{const el=e.target;if(el.dataset&&el.dataset.f){const d=mday(T0());d[el.dataset.f]=el.value;saveDay(T0(),700)}});

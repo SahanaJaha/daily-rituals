@@ -77,11 +77,18 @@ Firebase made a Google Cloud project with the same name. You'll use it here.
 
   Entries wait in a private inbox and are filed under the time you tapped, the next time the planner is open. The link can add entries but can't read anything. **Replace link** turns off the old one.
 
+### To-Do Lists
+
+- Each task is one line. **⋯** holds the rest: make it a priority, add it to today, or remove it.
+- Start typing in an add line to see its options, such as a due date.
+- Finished tasks fold away under **Show done**.
+
 ### Bookshelf
 
 - Keeps all your book lists, including the **Immediate reading list** from Extracurriculars, with the formats you own of each book.
 - Each list is a scroll: closed, it shows only its title; tap it to open it.
-- The **Wheel of Next Reads** draws an unread book from the list and format you choose.
+- The wheel draws an unread book from the list and format you choose. Tap **Spin** in its centre.
+- **⋯** beside a book changes its title, author, formats or list, or deletes it.
 - **Add or swap several books at once** takes one book per line, as `Title - Author`. A line like `Old title => New title - Author` swaps a book in place.
 
 ### Good to know
